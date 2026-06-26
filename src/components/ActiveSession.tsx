@@ -1,0 +1,126 @@
+import { useState, useEffect } from 'react';
+import type { WorkoutSession, LoggedSet } from '../types';
+import { getActiveSession, saveActiveSession, clearActiveSession, saveSession } from '../storage';
+import { formatDate } from '../utils';
+import ExerciseCard from './ExerciseCard';
+
+interface Props {
+  sessionId: string;
+  unit: 'kg' | 'lbs';
+  onEnd: () => void;
+}
+
+export default function ActiveSession({ sessionId, unit, onEnd }: Props) {
+  const [session, setSession] = useState<WorkoutSession | null>(null);
+
+  useEffect(() => {
+    const active = getActiveSession();
+    if (active && active.id === sessionId) {
+      setSession(active);
+    }
+  }, [sessionId]);
+
+  const updateSession = (updated: WorkoutSession) => {
+    setSession(updated);
+    saveActiveSession(updated);
+  };
+
+  const handleAddSet = (exerciseId: string, set: LoggedSet) => {
+    if (!session) return;
+
+    const updated: WorkoutSession = {
+      ...session,
+      exercises: session.exercises.map((ex) =>
+        ex.exerciseId === exerciseId
+          ? { ...ex, sets: [...ex.sets, set] }
+          : ex
+      ),
+    };
+    updateSession(updated);
+  };
+
+  const handleRemoveSet = (exerciseId: string, setIndex: number) => {
+    if (!session) return;
+
+    const updated: WorkoutSession = {
+      ...session,
+      exercises: session.exercises.map((ex) =>
+        ex.exerciseId === exerciseId
+          ? { ...ex, sets: ex.sets.filter((_, i) => i !== setIndex) }
+          : ex
+      ),
+    };
+    updateSession(updated);
+  };
+
+  const handleFinish = () => {
+    if (!session) return;
+
+    const hasAnySets = session.exercises.some((ex) => ex.sets.length > 0);
+    if (!hasAnySets) {
+      if (confirm('No sets logged. Discard this session?')) {
+        clearActiveSession();
+        onEnd();
+      }
+      return;
+    }
+
+    const completedSession: WorkoutSession = {
+      ...session,
+      completed: true,
+    };
+
+    saveSession(completedSession);
+    clearActiveSession();
+    onEnd();
+  };
+
+  const handleCancel = () => {
+    if (confirm('Discard this workout session?')) {
+      clearActiveSession();
+      onEnd();
+    }
+  };
+
+  if (!session) {
+    return <div className="loading">Loading...</div>;
+  }
+
+  const totalSets = session.exercises.reduce((sum, ex) => sum + ex.sets.length, 0);
+
+  return (
+    <div className="active-session">
+      <div className="session-header">
+        <div className="session-info">
+          <h1>{session.templateName}</h1>
+          <p className="session-date">{formatDate(session.date)}</p>
+        </div>
+        <div className="session-stats">
+          <span>{totalSets} sets logged</span>
+        </div>
+      </div>
+
+      <div className="exercises">
+        {session.exercises.map((exercise) => (
+          <ExerciseCard
+            key={exercise.exerciseId}
+            exercise={exercise}
+            templateId={session.templateId}
+            unit={unit}
+            onAddSet={handleAddSet}
+            onRemoveSet={handleRemoveSet}
+          />
+        ))}
+      </div>
+
+      <div className="session-actions">
+        <button className="btn danger" onClick={handleCancel}>
+          Cancel
+        </button>
+        <button className="btn primary large" onClick={handleFinish}>
+          Finish Workout
+        </button>
+      </div>
+    </div>
+  );
+}
