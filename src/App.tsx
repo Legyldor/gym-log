@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { Tab, WorkoutView, HistoryView, Settings, WorkoutSession } from './types';
 import { getSettings, getActiveSession } from './storage';
 import WorkoutList from './components/WorkoutList';
@@ -7,6 +7,8 @@ import ActiveSession from './components/ActiveSession';
 import History from './components/History';
 import SessionDetail from './components/SessionDetail';
 import SettingsView from './components/Settings';
+import ExerciseList from './components/ExerciseList';
+import ExerciseHistory from './components/ExerciseHistory';
 import TabBar from './components/TabBar';
 import './App.css';
 
@@ -14,6 +16,8 @@ function App() {
   const [tab, setTab] = useState<Tab>('workouts');
   const [workoutView, setWorkoutView] = useState<WorkoutView>({ type: 'list' });
   const [historyView, setHistoryView] = useState<HistoryView>({ type: 'list' });
+  // Stack of previous history views, so "back" works from any depth
+  const historyStackRef = useRef<HistoryView[]>([]);
   const [settings, setSettings] = useState<Settings>(getSettings);
 
   // Check for active session on mount
@@ -30,6 +34,22 @@ function App() {
 
   const handleEndSession = () => {
     setWorkoutView({ type: 'list' });
+  };
+
+  const handleHistoryNavigate = (view: HistoryView) => {
+    historyStackRef.current.push(historyView);
+    setHistoryView(view);
+  };
+
+  const handleHistoryBack = () => {
+    const previous = historyStackRef.current.pop();
+    setHistoryView(previous ?? { type: 'list' });
+  };
+
+  const handleViewExerciseHistory = (exerciseName: string) => {
+    historyStackRef.current = [];
+    setHistoryView({ type: 'exercise-detail', exerciseName });
+    setTab('history');
   };
 
   const handleSettingsChange = (newSettings: Settings) => {
@@ -65,7 +85,9 @@ function App() {
           <ActiveSession
             sessionId={workoutView.sessionId}
             unit={settings.unit}
+            restTimerSeconds={settings.restTimerSeconds}
             onEnd={handleEndSession}
+            onViewExerciseHistory={handleViewExerciseHistory}
           />
         );
     }
@@ -77,7 +99,8 @@ function App() {
         return (
           <History
             unit={settings.unit}
-            onViewSession={(id) => setHistoryView({ type: 'detail', sessionId: id })}
+            onViewSession={(id) => handleHistoryNavigate({ type: 'detail', sessionId: id })}
+            onExercises={() => handleHistoryNavigate({ type: 'exercises' })}
           />
         );
       case 'detail':
@@ -85,7 +108,25 @@ function App() {
           <SessionDetail
             sessionId={historyView.sessionId}
             unit={settings.unit}
-            onBack={() => setHistoryView({ type: 'list' })}
+            onBack={handleHistoryBack}
+          />
+        );
+      case 'exercises':
+        return (
+          <ExerciseList
+            unit={settings.unit}
+            onSelect={(name) =>
+              handleHistoryNavigate({ type: 'exercise-detail', exerciseName: name })
+            }
+          />
+        );
+      case 'exercise-detail':
+        return (
+          <ExerciseHistory
+            exerciseName={historyView.exerciseName}
+            unit={settings.unit}
+            onBack={handleHistoryBack}
+            onViewSession={(id) => handleHistoryNavigate({ type: 'detail', sessionId: id })}
           />
         );
     }

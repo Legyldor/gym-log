@@ -677,3 +677,247 @@ h3 {
     margin-top: 0.5rem;
   }
 }
+
+/* ===== New features: rest timer, set notes, exercise history ===== */
+
+/* Set input block (form + timer) */
+.set-input-block {
+  margin-top: 0.75rem;
+}
+
+.btn.small {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+/* Rest timer */
+.rest-timer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--bg-input);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.rest-timer .rest-time {
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rest-timer.finished {
+  background: rgba(34, 197, 94, 0.15);
+}
+
+.rest-timer.finished .rest-time {
+  color: var(--success);
+}
+
+.rest-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.rest-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--primary);
+  transition: width 1s linear;
+}
+
+.rest-timer.finished .rest-progress {
+  background: var(--success);
+  width: 100% !important;
+}
+
+/* Set notes */
+.btn.note-toggle {
+  padding: 0.5rem 0.65rem;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.btn.note-toggle.active {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.note-input {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-input);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.set-input .note-input {
+  flex-basis: 100%;
+}
+
+.set-note {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+/* History header with exercises button */
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.history-header h1 {
+  margin: 0;
+}
+
+/* PR line in exercise card */
+.last-session.pr .label {
+  color: var(--success);
+}
+
+.btn.history-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 1rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+/* Exercise list view */
+.exercise-tiles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.exercise-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  text-align: left;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.exercise-tile:hover {
+  background: var(--bg-input);
+  border-color: var(--primary);
+}
+
+.exercise-tile-name {
+  font-weight: 600;
+}
+
+.exercise-tile-stats {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.exercise-tile-stats .pr-text {
+  color: var(--success);
+}
+
+.exercise-tile-last {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Exercise history detail */
+.exercise-history-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.pr-badge {
+  display: inline-block;
+  align-self: flex-start;
+  background: rgba(34, 197, 94, 0.15);
+  color: var(--success);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  border-radius: var(--radius);
+  padding: 0.35rem 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sessions-count {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.exercise-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.history-entry {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 1rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.history-entry:hover {
+  background: var(--bg-input);
+}
+
+.history-entry-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.history-entry-date {
+  font-weight: 600;
+}
+
+.history-entry-template {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.history-entry-sets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.history-set-chip {
+  background: var(--bg-input);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-entry-notes {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-style: italic;
+}

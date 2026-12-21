@@ -23,6 +23,12 @@ export default function SettingsView({ settings, onSettingsChange, onImported }:
     onSettingsChange(newSettings);
   };
 
+  const handleRestTimerChange = (seconds: number) => {
+    const newSettings = { ...settings, restTimerSeconds: seconds };
+    saveSettings(newSettings);
+    onSettingsChange(newSettings);
+  };
+
   const handleExport = () => {
     exportData();
   };
@@ -68,6 +74,25 @@ export default function SettingsView({ settings, onSettingsChange, onImported }:
           >
             lbs
           </button>
+        </div>
+      </div>
+
+      <div className="setting-item">
+        <label>Rest Timer</label>
+        <p className="setting-description">
+          Duration of the rest timer that starts automatically after logging
+          a set. 0 disables it.
+        </p>
+        <div className="toggle-group">
+          {[60, 90, 120, 180, 0].map((seconds) => (
+            <button
+              key={seconds}
+              className={`toggle-btn ${settings.restTimerSeconds === seconds ? 'active' : ''}`}
+              onClick={() => handleRestTimerChange(seconds)}
+            >
+              {seconds === 0 ? 'Off' : `${seconds}s`}
+            </button>
+          ))}
         </div>
       </div>
 

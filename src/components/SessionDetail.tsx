@@ -62,6 +62,7 @@ export default function SessionDetail({ sessionId, unit, onBack }: Props) {
                     <span className="set-number">Set {index + 1}:</span>
                     <span className="set-value">
                       {set.weight} {unit} x {set.reps} reps
+                      {set.note && <span className="set-note"> — {set.note}</span>}
                     </span>
                   </li>
                 ))}

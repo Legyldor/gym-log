@@ -17,6 +17,7 @@ export interface WorkoutTemplate {
 export interface LoggedSet {
   weight: number;
   reps: number;
+  note?: string; // optional free-form note (e.g. "belt", "shoulder tweak")
 }
 
 // Logged exercise in a session
@@ -41,6 +42,7 @@ export interface WorkoutSession {
 // User preferences
 export interface Settings {
   unit: 'kg' | 'lbs';
+  restTimerSeconds: number; // default rest timer duration
 }
 
 // App view state
@@ -53,4 +55,6 @@ export type WorkoutView =
 
 export type HistoryView =
   | { type: 'list' }
-  | { type: 'detail'; sessionId: string };
+  | { type: 'detail'; sessionId: string }
+  | { type: 'exercises' } // list of exercises with history
+  | { type: 'exercise-detail'; exerciseName: string };

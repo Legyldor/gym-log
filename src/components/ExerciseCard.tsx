@@ -1,24 +1,29 @@
 import type { LoggedExercise, LoggedSet } from '../types';
-import { getLastWeightForExercise } from '../storage';
+import { getLastWeightForExercise, getPersonalBest } from '../storage';
 import SetInput from './SetInput';
 
 interface Props {
   exercise: LoggedExercise;
   templateId: string;
   unit: 'kg' | 'lbs';
+  restTimerSeconds: number;
   onAddSet: (exerciseId: string, set: LoggedSet) => void;
   onRemoveSet: (exerciseId: string, setIndex: number) => void;
+  onViewHistory: (exerciseName: string) => void;
 }
 
 export default function ExerciseCard({
   exercise,
   templateId,
   unit,
+  restTimerSeconds,
   onAddSet,
   onRemoveSet,
+  onViewHistory,
 }: Props) {
   const lastSets = getLastWeightForExercise(templateId, exercise.exerciseId);
   const lastWeight = lastSets?.[0]?.weight;
+  const pr = getPersonalBest(exercise.exerciseName);
 
   const completedSets = exercise.sets.length;
   const remainingSets = Math.max(0, exercise.targetSets - completedSets);
@@ -26,7 +31,16 @@ export default function ExerciseCard({
   return (
     <div className="exercise-card">
       <div className="exercise-header">
-        <h3>{exercise.exerciseName}</h3>
+        <h3>
+          {exercise.exerciseName}{' '}
+          <button
+            className="btn history-link"
+            onClick={() => onViewHistory(exercise.exerciseName)}
+            title="View exercise history"
+          >
+            📜
+          </button>
+        </h3>
         <span className="target">
           Target: {exercise.targetSets} x {exercise.targetReps}
         </span>
@@ -46,12 +60,22 @@ export default function ExerciseCard({
         </div>
       )}
 
+      {pr && (
+        <div className="last-session pr">
+          <span className="label">PR:</span>
+          <span className="values">
+            {pr.weight}{unit} x {pr.reps}
+          </span>
+        </div>
+      )}
+
       <div className="sets-list">
         {exercise.sets.map((set, index) => (
           <div key={index} className="logged-set">
             <span className="set-number">Set {index + 1}:</span>
             <span className="set-value">
               {set.weight} {unit} x {set.reps} reps
+              {set.note && <span className="set-note"> — {set.note}</span>}
             </span>
             <button
               className="btn icon small danger"
@@ -76,6 +100,7 @@ export default function ExerciseCard({
         lastWeight={lastWeight}
         targetReps={exercise.targetReps}
         onAddSet={(set) => onAddSet(exercise.exerciseId, set)}
+        restTimerSeconds={restTimerSeconds}
       />
     </div>
   );

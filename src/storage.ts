@@ -10,6 +10,7 @@ const KEYS = {
 // Default settings
 const defaultSettings: Settings = {
   unit: 'kg',
+  restTimerSeconds: 90,
 };
 
 // Generic helpers
@@ -99,6 +100,78 @@ export function getLastWeightForExercise(
   if (!lastSession) return undefined;
   const exercise = lastSession.exercises.find((e) => e.exerciseId === exerciseId);
   return exercise?.sets;
+}
+
+// Per-exercise history across all templates and sessions
+
+// One set as seen in per-exercise history context
+export interface HistorySet {
+  weight: number;
+  reps: number;
+  note?: string;
+}
+
+// One appearance of an exercise in a completed session
+export interface ExerciseHistoryEntry {
+  sessionId: string;
+  date: string;
+  templateName: string;
+  targetSets: number;
+  targetReps: number;
+  sets: HistorySet[];
+}
+
+// All past appearances of an exercise (name match, case-insensitive), newest first
+export function getExerciseHistory(exerciseName: string): ExerciseHistoryEntry[] {
+  const key = exerciseName.trim().toLowerCase();
+  return getSessions()
+    .filter((s) => s.completed)
+    .flatMap((s) =>
+      s.exercises
+        .filter((ex) => ex.exerciseName.trim().toLowerCase() === key)
+        .map((ex) => ({
+          sessionId: s.id,
+          date: s.date,
+          templateName: s.templateName,
+          targetSets: ex.targetSets,
+          targetReps: ex.targetReps,
+          sets: ex.sets,
+        }))
+    );
+}
+
+// Distinct exercise names present in history, sorted alphabetically
+export function getExercisedNames(): string[] {
+  const names = new Map<string, string>(); // lowercase key -> first-seen name
+  for (const session of getSessions()) {
+    if (!session.completed) continue;
+    for (const ex of session.exercises) {
+      const key = ex.exerciseName.trim().toLowerCase();
+      if (key && !names.has(key)) names.set(key, ex.exerciseName.trim());
+    }
+  }
+  return Array.from(names.values()).sort((a, b) =>
+    a.localeCompare(b, undefined, { sensitivity: 'base' })
+  );
+}
+
+// Best-ever set for an exercise (heaviest weight; tie-break: more reps)
+export function getPersonalBest(
+  exerciseName: string
+): { weight: number; reps: number; date: string } | undefined {
+  let best: { weight: number; reps: number; date: string } | undefined;
+  for (const entry of getExerciseHistory(exerciseName)) {
+    for (const set of entry.sets) {
+      if (
+        !best ||
+        set.weight > best.weight ||
+        (set.weight === best.weight && set.reps > best.reps)
+      ) {
+        best = { weight: set.weight, reps: set.reps, date: entry.date };
+      }
+    }
+  }
+  return best;
 }
 
 // Active session (in progress)

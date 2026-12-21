@@ -2,16 +2,40 @@ import { useState, useEffect } from 'react';
 import type { WorkoutSession, LoggedSet } from '../types';
 import { getActiveSession, saveActiveSession, clearActiveSession, saveSession } from '../storage';
 import { formatDate } from '../utils';
+import { unlockAudio } from '../sound';
 import ExerciseCard from './ExerciseCard';
 
 interface Props {
   sessionId: string;
   unit: 'kg' | 'lbs';
+  restTimerSeconds: number;
   onEnd: () => void;
+  onViewExerciseHistory: (exerciseName: string) => void;
 }
 
-export default function ActiveSession({ sessionId, unit, onEnd }: Props) {
+export default function ActiveSession({
+  sessionId,
+  unit,
+  restTimerSeconds,
+  onEnd,
+  onViewExerciseHistory,
+}: Props) {
   const [session, setSession] = useState<WorkoutSession | null>(null);
+
+  // Unlock audio on first user interaction (required by mobile browsers)
+  useEffect(() => {
+    const handler = () => {
+      unlockAudio();
+      document.removeEventListener('touchstart', handler);
+      document.removeEventListener('click', handler);
+    };
+    document.addEventListener('touchstart', handler);
+    document.addEventListener('click', handler);
+    return () => {
+      document.removeEventListener('touchstart', handler);
+      document.removeEventListener('click', handler);
+    };
+  }, []);
 
   useEffect(() => {
     const active = getActiveSession();
@@ -88,6 +112,12 @@ export default function ActiveSession({ sessionId, unit, onEnd }: Props) {
 
   const totalSets = session.exercises.reduce((sum, ex) => sum + ex.sets.length, 0);
 
+  const handleFirstInteraction = () => {
+    unlockAudio(); // required by mobile browsers for timer sound
+    document.removeEventListener('touchstart', handleFirstInteraction);
+    document.removeEventListener('click', handleFirstInteraction);
+  };
+
   return (
     <div className="active-session">
       <div className="session-header">
@@ -107,8 +137,10 @@ export default function ActiveSession({ sessionId, unit, onEnd }: Props) {
             exercise={exercise}
             templateId={session.templateId}
             unit={unit}
+            restTimerSeconds={restTimerSeconds}
             onAddSet={handleAddSet}
             onRemoveSet={handleRemoveSet}
+            onViewHistory={onViewExerciseHistory}
           />
         ))}
       </div>

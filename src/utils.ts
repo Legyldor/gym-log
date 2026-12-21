@@ -23,6 +23,32 @@ export function formatDateShort(isoString: string): string {
   });
 }
 
+// Human-readable relative time (e.g. "3 days ago", "in 2 weeks")
+export function formatTimeAgo(isoString: string): string {
+  const date = new Date(isoString);
+  const seconds = Math.round((Date.now() - date.getTime()) / 1000);
+
+  const intervals: [number, string][] = [
+    [60, 'second'],
+    [60, 'minute'],
+    [24, 'hour'],
+    [7, 'day'],
+    [4.35, 'week'],
+    [12, 'month'],
+    [Number.POSITIVE_INFINITY, 'year'],
+  ];
+
+  let value = seconds;
+  for (const [divisor, unit] of intervals) {
+    if (value < divisor) {
+      const rounded = Math.max(1, Math.round(value));
+      return `${rounded} ${unit}${rounded > 1 ? 's' : ''} ago`;
+    }
+    value /= divisor;
+  }
+  return '';
+}
+
 // Convert weight between units
 export function convertWeight(weight: number, from: 'kg' | 'lbs', to: 'kg' | 'lbs'): number {
   if (from === to) return weight;

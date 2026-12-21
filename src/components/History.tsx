@@ -6,9 +6,10 @@ import { formatDate } from '../utils';
 interface Props {
   unit: 'kg' | 'lbs';
   onViewSession: (sessionId: string) => void;
+  onExercises: () => void;
 }
 
-export default function History({ unit, onViewSession }: Props) {
+export default function History({ unit, onViewSession, onExercises }: Props) {
   const [sessions, setSessions] = useState<WorkoutSession[]>([]);
 
   useEffect(() => {
@@ -35,7 +36,12 @@ export default function History({ unit, onViewSession }: Props) {
 
   return (
     <div className="history">
-      <h1>History</h1>
+      <div className="history-header">
+        <h1>History</h1>
+        <button className="btn secondary small" onClick={onExercises}>
+          📜 Exercises
+        </button>
+      </div>
 
       {sessions.length === 0 ? (
         <div className="empty-state">
