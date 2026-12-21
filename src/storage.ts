@@ -14,6 +14,7 @@ const defaultSettings: Settings = {
   unit: 'kg',
   restTimerSeconds: 90,
   weightStep: 2.5,
+  theme: 'neon',
 };
 
 // Migrate older settings objects that miss new fields
@@ -26,6 +27,7 @@ function normalizeSettings(raw: Settings): Settings {
       typeof raw.weightStep === 'number' && raw.weightStep > 0
         ? raw.weightStep
         : defaultSettings.weightStep,
+    theme: raw.theme === 'ember' || raw.theme === 'neon' ? raw.theme : defaultSettings.theme,
   };
 }
 

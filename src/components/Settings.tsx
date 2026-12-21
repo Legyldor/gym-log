@@ -35,6 +35,12 @@ export default function SettingsView({ settings, onSettingsChange, onImported }:
     onSettingsChange(newSettings);
   };
 
+  const handleThemeChange = (theme: 'neon' | 'ember') => {
+    const newSettings = { ...settings, theme };
+    saveSettings(newSettings);
+    onSettingsChange(newSettings);
+  };
+
   // Suggested step options depend on the unit (kg plates vs lbs plates)
   const weightStepOptions = settings.unit === 'kg' ? [1.25, 2.5, 5] : [2.5, 5, 10];
 
@@ -82,6 +88,27 @@ export default function SettingsView({ settings, onSettingsChange, onImported }:
             onClick={() => handleUnitChange('lbs')}
           >
             lbs
+          </button>
+        </div>
+      </div>
+
+      <div className="setting-item">
+        <label>Theme</label>
+        <p className="setting-description">
+          Pick your vibe: neon green or ember orange.
+        </p>
+        <div className="toggle-group">
+          <button
+            className={`toggle-btn ${settings.theme === 'neon' ? 'active' : ''}`}
+            onClick={() => handleThemeChange('neon')}
+          >
+            ⚡ Neon
+          </button>
+          <button
+            className={`toggle-btn ${settings.theme === 'ember' ? 'active' : ''}`}
+            onClick={() => handleThemeChange('ember')}
+          >
+            🔥 Ember
           </button>
         </div>
       </div>

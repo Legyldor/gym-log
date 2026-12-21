@@ -145,7 +145,7 @@ function App() {
   };
 
   return (
-    <div className="app">
+    <div className="app" data-theme={settings.theme}>
       <main className="content">{renderContent()}</main>
       <TabBar tab={tab} onChange={setTab} />
     </div>

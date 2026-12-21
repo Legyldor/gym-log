@@ -44,6 +44,7 @@ export interface Settings {
   unit: 'kg' | 'lbs';
   restTimerSeconds: number; // default rest timer duration
   weightStep: number; // weight increment for +/- buttons (kg or lbs depending on unit)
+  theme: 'ember' | 'neon'; // color theme (orange 'ember' or green 'neon')
 }
 
 // App view state
