@@ -7,6 +7,7 @@ import ActiveSession from './components/ActiveSession';
 import History from './components/History';
 import SessionDetail from './components/SessionDetail';
 import SettingsView from './components/Settings';
+import TabBar from './components/TabBar';
 import './App.css';
 
 function App() {
@@ -104,26 +105,7 @@ function App() {
   return (
     <div className="app">
       <main className="content">{renderContent()}</main>
-      <nav className="tabs">
-        <button
-          className={`tab ${tab === 'workouts' ? 'active' : ''}`}
-          onClick={() => setTab('workouts')}
-        >
-          Workouts
-        </button>
-        <button
-          className={`tab ${tab === 'history' ? 'active' : ''}`}
-          onClick={() => setTab('history')}
-        >
-          History
-        </button>
-        <button
-          className={`tab ${tab === 'settings' ? 'active' : ''}`}
-          onClick={() => setTab('settings')}
-        >
-          Settings
-        </button>
-      </nav>
+      <TabBar tab={tab} onChange={setTab} />
     </div>
   );
 }

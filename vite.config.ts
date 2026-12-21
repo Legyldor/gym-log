@@ -9,42 +9,13 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icons/favicon.ico', 'icons/apple-touch-icon.png'],
-      manifest: {
-        name: 'gym-log',
-        short_name: 'gym-log',
-        description: 'Log your gym workouts, sets and reps',
-        theme_color: '#1e1b2e',
-        background_color: '#1e1b2e',
-        display: 'standalone',
-        start_url: '.',
-        scope: '.',
-        icons: [
-          {
-            src: 'icons/pwa-192.png',
-            sizes: '192x192',
-            type: 'image/png',
-          },
-          {
-            src: 'icons/pwa-512.png',
-            sizes: '512x512',
-            type: 'image/png',
-          },
-          {
-            src: 'icons/pwa-maskable-192.png',
-            sizes: '192x192',
-            type: 'image/png',
-            purpose: 'maskable',
-          },
-          {
-            src: 'icons/pwa-maskable-512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'maskable',
-          },
-        ],
-      },
+      // The manifest lives at public/manifest.webmanifest so it can include
+      // display_override (minimal-ui), which iOS uses to let the fixed tab bar
+      // sit in the home indicator safe area. vite-plugin-pwa's manifest types
+      // don't expose display_override, so we manage the file by hand.
+      manifest: false,
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
         navigateFallback: 'offline.html',
         navigateFallbackDenylist: [/^\/api\//],
       },
