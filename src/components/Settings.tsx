@@ -29,6 +29,15 @@ export default function SettingsView({ settings, onSettingsChange, onImported }:
     onSettingsChange(newSettings);
   };
 
+  const handleWeightStepChange = (step: number) => {
+    const newSettings = { ...settings, weightStep: step };
+    saveSettings(newSettings);
+    onSettingsChange(newSettings);
+  };
+
+  // Suggested step options depend on the unit (kg plates vs lbs plates)
+  const weightStepOptions = settings.unit === 'kg' ? [1.25, 2.5, 5] : [2.5, 5, 10];
+
   const handleExport = () => {
     exportData();
   };
@@ -94,6 +103,32 @@ export default function SettingsView({ settings, onSettingsChange, onImported }:
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="setting-item">
+        <label>Weight Step</label>
+        <p className="setting-description">
+          Increment used by the +/− buttons around the weight input, and by the
+          overload suggestion.
+        </p>
+        <div className="toggle-group">
+          {weightStepOptions.map((step) => (
+            <button
+              key={step}
+              className={`toggle-btn ${settings.weightStep === step ? 'active' : ''}`}
+              onClick={() => handleWeightStepChange(step)}
+            >
+              ±{step} {settings.unit}
+            </button>
+          ))}
+        </div>
+        {/* Keep a sane step when switching units (e.g. 2.5 kg has no direct lbs equivalent) */}
+        {!weightStepOptions.includes(settings.weightStep) && (
+          <p className="setting-description">
+            Current: ±{settings.weightStep} {settings.unit} — pick an option above
+            to reset it for {settings.unit}.
+          </p>
+        )}
       </div>
 
       <div className="setting-item">

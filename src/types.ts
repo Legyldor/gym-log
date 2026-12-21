@@ -43,6 +43,7 @@ export interface WorkoutSession {
 export interface Settings {
   unit: 'kg' | 'lbs';
   restTimerSeconds: number; // default rest timer duration
+  weightStep: number; // weight increment for +/- buttons (kg or lbs depending on unit)
 }
 
 // App view state

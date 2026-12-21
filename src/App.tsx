@@ -86,6 +86,7 @@ function App() {
             sessionId={workoutView.sessionId}
             unit={settings.unit}
             restTimerSeconds={settings.restTimerSeconds}
+            weightStep={settings.weightStep}
             onEnd={handleEndSession}
             onViewExerciseHistory={handleViewExerciseHistory}
           />

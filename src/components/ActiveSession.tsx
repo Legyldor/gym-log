@@ -9,6 +9,7 @@ interface Props {
   sessionId: string;
   unit: 'kg' | 'lbs';
   restTimerSeconds: number;
+  weightStep: number;
   onEnd: () => void;
   onViewExerciseHistory: (exerciseName: string) => void;
 }
@@ -17,6 +18,7 @@ export default function ActiveSession({
   sessionId,
   unit,
   restTimerSeconds,
+  weightStep,
   onEnd,
   onViewExerciseHistory,
 }: Props) {
@@ -112,12 +114,6 @@ export default function ActiveSession({
 
   const totalSets = session.exercises.reduce((sum, ex) => sum + ex.sets.length, 0);
 
-  const handleFirstInteraction = () => {
-    unlockAudio(); // required by mobile browsers for timer sound
-    document.removeEventListener('touchstart', handleFirstInteraction);
-    document.removeEventListener('click', handleFirstInteraction);
-  };
-
   return (
     <div className="active-session">
       <div className="session-header">
@@ -138,6 +134,7 @@ export default function ActiveSession({
             templateId={session.templateId}
             unit={unit}
             restTimerSeconds={restTimerSeconds}
+            weightStep={weightStep}
             onAddSet={handleAddSet}
             onRemoveSet={handleRemoveSet}
             onViewHistory={onViewExerciseHistory}

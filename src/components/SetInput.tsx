@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { LoggedSet } from '../types';
+import { roundWeight } from '../utils';
 import RestTimer from './RestTimer';
 
 interface Props {
   unit: 'kg' | 'lbs';
   lastWeight?: number;
   targetReps: number;
+  weightStep: number;
   onAddSet: (set: LoggedSet) => void;
   restTimerSeconds: number;
 }
@@ -14,6 +16,7 @@ export default function SetInput({
   unit,
   lastWeight,
   targetReps,
+  weightStep,
   onAddSet,
   restTimerSeconds,
 }: Props) {
@@ -22,6 +25,20 @@ export default function SetInput({
   const [note, setNote] = useState('');
   const [showNote, setShowNote] = useState(false);
   const [timerKey, setTimerKey] = useState(0); // bump to restart the timer
+
+  // Pre-fill the weight when it becomes known (e.g. after loading last session)
+  useEffect(() => {
+    if (lastWeight !== undefined && weight === '') {
+      setWeight(lastWeight.toString());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastWeight]);
+
+  const adjustWeight = (direction: 1 | -1) => {
+    const current = parseFloat(weight);
+    const base = isNaN(current) ? lastWeight ?? 0 : current;
+    setWeight(roundWeight(Math.max(0, base + direction * weightStep)).toString());
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,16 +75,32 @@ export default function SetInput({
   return (
     <div className="set-input-block">
       <form className="set-input" onSubmit={handleSubmit}>
-        <div className="input-group">
+        <div className="input-group weight-stepper">
+          <button
+            type="button"
+            className="btn step"
+            onClick={() => adjustWeight(-1)}
+            title={`-${weightStep} ${unit}`}
+          >
+            −
+          </button>
           <input
             type="number"
-            step="0.5"
+            step={weightStep}
             min="0"
             value={weight}
             onChange={(e) => setWeight(e.target.value)}
             placeholder="Weight"
             className="weight-input"
           />
+          <button
+            type="button"
+            className="btn step"
+            onClick={() => adjustWeight(1)}
+            title={`+${weightStep} ${unit}`}
+          >
+            +
+          </button>
           <span className="unit">{unit}</span>
         </div>
         <div className="input-group">

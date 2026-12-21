@@ -1,5 +1,5 @@
 import type { LoggedExercise, LoggedSet } from '../types';
-import { getLastWeightForExercise, getPersonalBest } from '../storage';
+import { getLastWeightForExercise, getPersonalBest, getOverloadSuggestion } from '../storage';
 import SetInput from './SetInput';
 
 interface Props {
@@ -7,6 +7,7 @@ interface Props {
   templateId: string;
   unit: 'kg' | 'lbs';
   restTimerSeconds: number;
+  weightStep: number;
   onAddSet: (exerciseId: string, set: LoggedSet) => void;
   onRemoveSet: (exerciseId: string, setIndex: number) => void;
   onViewHistory: (exerciseName: string) => void;
@@ -17,6 +18,7 @@ export default function ExerciseCard({
   templateId,
   unit,
   restTimerSeconds,
+  weightStep,
   onAddSet,
   onRemoveSet,
   onViewHistory,
@@ -24,6 +26,11 @@ export default function ExerciseCard({
   const lastSets = getLastWeightForExercise(templateId, exercise.exerciseId);
   const lastWeight = lastSets?.[0]?.weight;
   const pr = getPersonalBest(exercise.exerciseName);
+  const suggestion = getOverloadSuggestion(
+    exercise.exerciseName,
+    exercise.targetReps,
+    weightStep
+  );
 
   const completedSets = exercise.sets.length;
   const remainingSets = Math.max(0, exercise.targetSets - completedSets);
@@ -69,6 +76,25 @@ export default function ExerciseCard({
         </div>
       )}
 
+      {suggestion.kind === 'increase' && (
+        <div className="overload-suggestion increase">
+          <span>
+            💪 Next: try <strong>{suggestion.weight} {unit}</strong> — you hit all your
+            target reps!
+          </span>
+        </div>
+      )}
+      {suggestion.kind === 'hold' && suggestion.reason === 'keep-up' && (
+        <div className="overload-suggestion hold">
+          🔁 Repeat last weight — aim for {exercise.targetReps} reps on every set
+        </div>
+      )}
+      {suggestion.kind === 'deload' && (
+        <div className="overload-suggestion deload">
+          😴 Tough session — consider dropping ~10% and rebuilding
+        </div>
+      )}
+
       <div className="sets-list">
         {exercise.sets.map((set, index) => (
           <div key={index} className="logged-set">
@@ -99,6 +125,7 @@ export default function ExerciseCard({
         unit={unit}
         lastWeight={lastWeight}
         targetReps={exercise.targetReps}
+        weightStep={weightStep}
         onAddSet={(set) => onAddSet(exercise.exerciseId, set)}
         restTimerSeconds={restTimerSeconds}
       />

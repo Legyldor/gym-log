@@ -49,6 +49,11 @@ export function formatTimeAgo(isoString: string): string {
   return '';
 }
 
+// Round to 1 decimal to avoid float noise (e.g. 70 + 2.5000000000000004)
+export function roundWeight(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
 // Convert weight between units
 export function convertWeight(weight: number, from: 'kg' | 'lbs', to: 'kg' | 'lbs'): number {
   if (from === to) return weight;

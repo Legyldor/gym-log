@@ -1,6 +1,12 @@
 import { useState, useEffect } from 'react';
 import type { WorkoutTemplate, WorkoutSession, LoggedExercise } from '../types';
-import { getTemplates, deleteTemplate, saveActiveSession } from '../storage';
+import {
+  getTemplates,
+  deleteTemplate,
+  saveActiveSession,
+  getFavoriteTemplateIds,
+  toggleFavoriteTemplate,
+} from '../storage';
 import { generateId } from '../utils';
 
 interface Props {
@@ -12,16 +18,25 @@ interface Props {
 
 export default function WorkoutList({ onCreateNew, onEdit, onStartSession }: Props) {
   const [templates, setTemplates] = useState<WorkoutTemplate[]>([]);
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [showOthers, setShowOthers] = useState(false);
 
   useEffect(() => {
     setTemplates(getTemplates());
+    setFavorites(getFavoriteTemplateIds());
   }, []);
 
   const handleDelete = (id: string) => {
     if (confirm('Delete this workout template?')) {
       deleteTemplate(id);
       setTemplates(getTemplates());
+      setFavorites(getFavoriteTemplateIds().filter((favId) => favId !== id));
     }
+  };
+
+  const handleToggleFavorite = (templateId: string) => {
+    toggleFavoriteTemplate(templateId);
+    setFavorites(getFavoriteTemplateIds());
   };
 
   const handleStartSession = (template: WorkoutTemplate) => {
@@ -43,6 +58,10 @@ export default function WorkoutList({ onCreateNew, onEdit, onStartSession }: Pro
     onStartSession(session);
   };
 
+  // Favorites first; non-favorites can be hidden to focus on the current program
+  const favoriteTemplates = templates.filter((t) => favorites.includes(t.id));
+  const otherTemplates = templates.filter((t) => !favorites.includes(t.id));
+
   return (
     <div className="workout-list">
       <div className="header">
@@ -59,42 +78,107 @@ export default function WorkoutList({ onCreateNew, onEdit, onStartSession }: Pro
         </div>
       ) : (
         <div className="templates">
-          {templates.map((template) => (
-            <div key={template.id} className="template-card">
-              <div className="template-info">
-                <h2>{template.name}</h2>
-                <p className="exercise-count">
-                  {template.exercises.length} exercise{template.exercises.length !== 1 ? 's' : ''}
-                </p>
-                <ul className="exercise-preview">
-                  {template.exercises.slice(0, 3).map((ex) => (
-                    <li key={ex.id}>
-                      {ex.name} ({ex.targetSets}x{ex.targetReps})
-                    </li>
-                  ))}
-                  {template.exercises.length > 3 && (
-                    <li>+{template.exercises.length - 3} more</li>
-                  )}
-                </ul>
-              </div>
-              <div className="template-actions">
-                <button
-                  className="btn primary"
-                  onClick={() => handleStartSession(template)}
-                >
-                  Start
-                </button>
-                <button className="btn secondary" onClick={() => onEdit(template.id)}>
-                  Edit
-                </button>
-                <button className="btn danger" onClick={() => handleDelete(template.id)}>
-                  Delete
-                </button>
-              </div>
-            </div>
+          {favoriteTemplates.map((template) => (
+            <TemplateCard
+              key={template.id}
+              template={template}
+              isFavorite
+              onToggleFavorite={handleToggleFavorite}
+              onStart={handleStartSession}
+              onEdit={onEdit}
+              onDelete={handleDelete}
+            />
           ))}
+
+          {otherTemplates.length > 0 && (
+            <button
+              className="btn show-more"
+              onClick={() => setShowOthers((v) => !v)}
+            >
+              {showOthers
+                ? 'Hide other workouts'
+                : `Show ${otherTemplates.length} other workout${
+                    otherTemplates.length > 1 ? 's' : ''
+                  }`}
+            </button>
+          )}
+
+          {showOthers &&
+            otherTemplates.map((template) => (
+              <TemplateCard
+                key={template.id}
+                template={template}
+                isFavorite={false}
+                onToggleFavorite={handleToggleFavorite}
+                onStart={handleStartSession}
+                onEdit={onEdit}
+                onDelete={handleDelete}
+              />
+            ))}
         </div>
       )}
+    </div>
+  );
+}
+
+interface CardProps {
+  template: WorkoutTemplate;
+  isFavorite: boolean;
+  onToggleFavorite: (templateId: string) => void;
+  onStart: (template: WorkoutTemplate) => void;
+  onEdit: (templateId: string) => void;
+  onDelete: (templateId: string) => void;
+}
+
+function TemplateCard({
+  template,
+  isFavorite,
+  onToggleFavorite,
+  onStart,
+  onEdit,
+  onDelete,
+}: CardProps) {
+  return (
+    <div className={`template-card ${isFavorite ? 'favorite' : ''}`}>
+      <div className="template-info">
+        <div className="template-title-row">
+          <h2>{template.name}</h2>
+          <button
+            className={`btn favorite-toggle ${isFavorite ? 'active' : ''}`}
+            onClick={() => onToggleFavorite(template.id)}
+            title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+          >
+            {isFavorite ? '⭐' : '☆'}
+          </button>
+        </div>
+        <p className="exercise-count">
+          {template.exercises.length} exercise{template.exercises.length !== 1 ? 's' : ''}
+        </p>
+        <ul className="exercise-preview">
+          {template.exercises.slice(0, 3).map((ex) => (
+            <li key={ex.id}>
+              {ex.name} ({ex.targetSets}x{ex.targetReps})
+            </li>
+          ))}
+          {template.exercises.length > 3 && (
+            <li>+{template.exercises.length - 3} more</li>
+          )}
+        </ul>
+      </div>
+      <div className="template-actions">
+        <button
+          className="btn primary"
+          onClick={() => onStart(template)}
+        >
+          Start
+        </button>
+        <button className="btn secondary" onClick={() => onEdit(template.id)}>
+          Edit
+        </button>
+        <button className="btn danger" onClick={() => onDelete(template.id)}>
+          Delete
+        </button>
+      </div>
     </div>
   );
 }

@@ -1,17 +1,33 @@
 import type { WorkoutTemplate, WorkoutSession, Settings } from './types';
+import { roundWeight } from './utils';
 
 const KEYS = {
   templates: 'gym-log-templates',
   sessions: 'gym-log-sessions',
   settings: 'gym-log-settings',
   activeSession: 'gym-log-active',
+  favorites: 'gym-log-favorites',
 } as const;
 
 // Default settings
 const defaultSettings: Settings = {
   unit: 'kg',
   restTimerSeconds: 90,
+  weightStep: 2.5,
 };
+
+// Migrate older settings objects that miss new fields
+function normalizeSettings(raw: Settings): Settings {
+  return {
+    unit: raw.unit === 'lbs' ? 'lbs' : 'kg',
+    restTimerSeconds:
+      typeof raw.restTimerSeconds === 'number' ? raw.restTimerSeconds : defaultSettings.restTimerSeconds,
+    weightStep:
+      typeof raw.weightStep === 'number' && raw.weightStep > 0
+        ? raw.weightStep
+        : defaultSettings.weightStep,
+  };
+}
 
 // Generic helpers
 function getItem<T>(key: string, defaultValue: T): T {
@@ -174,6 +190,71 @@ export function getPersonalBest(
   return best;
 }
 
+// ---- Progressive overload suggestion ----
+
+export type OverloadSuggestion =
+  | { kind: 'increase'; weight: number }
+  | { kind: 'hold'; reason: 'first-time' | 'keep-up' }
+  | { kind: 'deload' };
+
+const REPS_BELOW_TARGET = 2;
+
+/**
+ * Suggest what to lift next for an exercise, based on all its past sessions.
+ * Classic double-progression style:
+ *  - hit the target reps on every set -> add the weight step (+2.5 kg by default)
+ *  - missed a set a bit -> repeat the same weight, aim to match it
+ *  - missed badly (>2 reps short) -> deload and rebuild
+ *  - no history at all -> no suggestion (first time)
+ */
+export function getOverloadSuggestion(
+  exerciseName: string,
+  targetReps: number,
+  weightStep: number
+): OverloadSuggestion {
+  const history = getExerciseHistory(exerciseName); // newest first
+  const last = history[0];
+  if (!last || last.sets.length === 0) {
+    return { kind: 'hold', reason: 'first-time' };
+  }
+
+  const weight = Math.max(...last.sets.map((s) => s.weight));
+  const repsReachedTarget = last.sets.every((s) => s.reps >= targetReps);
+  const repsTooClose = last.sets.every(
+    (s) => s.reps >= targetReps - REPS_BELOW_TARGET
+  );
+
+  if (repsReachedTarget) {
+    return { kind: 'increase', weight: roundWeight(weight + weightStep) };
+  }
+  if (repsTooClose) {
+    return { kind: 'hold', reason: 'keep-up' };
+  }
+  return { kind: 'deload' };
+}
+
+// ---- Favorite templates ----
+
+export function getFavoriteTemplateIds(): string[] {
+  return getItem<string[]>(KEYS.favorites, []);
+}
+
+export function isFavoriteTemplate(templateId: string): boolean {
+  return getFavoriteTemplateIds().includes(templateId);
+}
+
+export function toggleFavoriteTemplate(templateId: string): boolean {
+  const favorites = getFavoriteTemplateIds();
+  const index = favorites.indexOf(templateId);
+  if (index >= 0) {
+    favorites.splice(index, 1);
+  } else {
+    favorites.push(templateId);
+  }
+  setItem(KEYS.favorites, favorites);
+  return index < 0; // returns true if now favorite
+}
+
 // Active session (in progress)
 export function getActiveSession(): WorkoutSession | null {
   return getItem<WorkoutSession | null>(KEYS.activeSession, null);
@@ -189,7 +270,7 @@ export function clearActiveSession(): void {
 
 // Settings
 export function getSettings(): Settings {
-  return getItem<Settings>(KEYS.settings, defaultSettings);
+  return normalizeSettings(getItem<Settings>(KEYS.settings, defaultSettings));
 }
 
 export function saveSettings(settings: Settings): void {
@@ -200,23 +281,25 @@ export function saveSettings(settings: Settings): void {
 
 export interface ExportFile {
   app: 'gym-log';
-  version: 1;
+  version: 2;
   exportedAt: string; // ISO string
   templates: WorkoutTemplate[];
   sessions: WorkoutSession[];
   settings: Settings;
   activeSession: WorkoutSession | null;
+  favoriteTemplateIds?: string[]; // workouts marked as favorites
 }
 
 export function exportData(): void {
   const data: ExportFile = {
     app: 'gym-log',
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     templates: getTemplates(),
     sessions: getSessions(),
     settings: getSettings(),
     activeSession: getActiveSession(),
+    favoriteTemplateIds: getFavoriteTemplateIds(),
   };
 
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -265,6 +348,11 @@ function parseExportFile(text: string): { ok: true; data: ExportFile } | { ok: f
     return { ok: false, error: 'Fichier invalide : settings manquants ou invalides.' };
   }
 
+  // Accept old files that have no favorites field
+  if (data.favoriteTemplateIds !== undefined && !Array.isArray(data.favoriteTemplateIds)) {
+    return { ok: false, error: 'Fichier invalide : favorites au format inattendu.' };
+  }
+
   return { ok: true, data: data as ExportFile };
 }
 
@@ -275,11 +363,17 @@ export function importData(text: string): ImportError {
   const { data } = result;
   setItem(KEYS.templates, data.templates);
   setItem(KEYS.sessions, data.sessions);
-  setItem(KEYS.settings, data.settings);
+  setItem(KEYS.settings, normalizeSettings(data.settings));
   if (data.activeSession) {
     setItem(KEYS.activeSession, data.activeSession);
   } else {
     localStorage.removeItem(KEYS.activeSession);
+  }
+  // Favorites: restore from the file if present, otherwise clear
+  if (Array.isArray(data.favoriteTemplateIds)) {
+    setItem(KEYS.favorites, data.favoriteTemplateIds);
+  } else {
+    localStorage.removeItem(KEYS.favorites);
   }
 
   return {
