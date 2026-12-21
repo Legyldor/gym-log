@@ -603,6 +603,36 @@ h3 {
   color: white;
 }
 
+/* Backup (export/import) */
+.setting-description {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.backup-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.backup-actions .btn {
+  flex: 1;
+}
+
+.import-message {
+  margin-top: 0.75rem;
+  margin-bottom: 0;
+  font-size: 0.85rem;
+}
+
+.import-message.success {
+  color: var(--success);
+}
+
+.import-message.error {
+  color: var(--danger);
+}
+
 /* Loading */
 .loading {
   text-align: center;

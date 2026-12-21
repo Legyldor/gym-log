@@ -35,6 +35,11 @@ function App() {
     setSettings(newSettings);
   };
 
+  const handleImported = () => {
+    // Reload so every view picks up the imported data
+    window.location.reload();
+  };
+
   const renderWorkoutsTab = () => {
     switch (workoutView.type) {
       case 'list':
@@ -92,7 +97,7 @@ function App() {
       case 'history':
         return renderHistoryTab();
       case 'settings':
-        return <SettingsView settings={settings} onSettingsChange={handleSettingsChange} />;
+        return <SettingsView settings={settings} onSettingsChange={handleSettingsChange} onImported={handleImported} />;
     }
   };
 

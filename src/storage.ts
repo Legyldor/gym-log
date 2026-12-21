@@ -122,3 +122,96 @@ export function getSettings(): Settings {
 export function saveSettings(settings: Settings): void {
   setItem(KEYS.settings, settings);
 }
+
+// ---- Export / Import ----
+
+export interface ExportFile {
+  app: 'gym-log';
+  version: 1;
+  exportedAt: string; // ISO string
+  templates: WorkoutTemplate[];
+  sessions: WorkoutSession[];
+  settings: Settings;
+  activeSession: WorkoutSession | null;
+}
+
+export function exportData(): void {
+  const data: ExportFile = {
+    app: 'gym-log',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    templates: getTemplates(),
+    sessions: getSessions(),
+    settings: getSettings(),
+    activeSession: getActiveSession(),
+  };
+
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const date = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `gym-log-backup-${date}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export type ImportError =
+  | { ok: false; error: string }
+  | { ok: true; templates: number; sessions: number };
+
+function isValidSettings(value: unknown): value is Settings {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    ((value as Settings).unit === 'kg' || (value as Settings).unit === 'lbs')
+  );
+}
+
+// Validates the file structure and returns the parsed data
+function parseExportFile(text: string): { ok: true; data: ExportFile } | { ok: false; error: string } {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return { ok: false, error: 'Fichier invalide : ce n\'est pas du JSON valide.' };
+  }
+
+  if (typeof parsed !== 'object' || parsed === null) {
+    return { ok: false, error: 'Fichier invalide : structure inattendue.' };
+  }
+
+  const data = parsed as Partial<ExportFile>;
+  if (data.app !== 'gym-log') {
+    return { ok: false, error: 'Ce fichier n\'est pas une sauvegarde gym-log.' };
+  }
+  if (!Array.isArray(data.templates) || !Array.isArray(data.sessions)) {
+    return { ok: false, error: 'Fichier invalide : templates ou sessions manquants.' };
+  }
+  if (!isValidSettings(data.settings)) {
+    return { ok: false, error: 'Fichier invalide : settings manquants ou invalides.' };
+  }
+
+  return { ok: true, data: data as ExportFile };
+}
+
+export function importData(text: string): ImportError {
+  const result = parseExportFile(text);
+  if (!result.ok) return result;
+
+  const { data } = result;
+  setItem(KEYS.templates, data.templates);
+  setItem(KEYS.sessions, data.sessions);
+  setItem(KEYS.settings, data.settings);
+  if (data.activeSession) {
+    setItem(KEYS.activeSession, data.activeSession);
+  } else {
+    localStorage.removeItem(KEYS.activeSession);
+  }
+
+  return {
+    ok: true,
+    templates: data.templates.length,
+    sessions: data.sessions.length,
+  };
+}
