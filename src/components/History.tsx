@@ -34,6 +34,29 @@ export default function History({ unit, onViewSession, onExercises }: Props) {
     return session.exercises.reduce((total, ex) => total + ex.sets.length, 0);
   };
 
+  // Consecutive-day streak (training streak, fun metric)
+  const computeStreak = (): number => {
+    if (sessions.length === 0) return 0;
+    const dayKey = (iso: string) => {
+      const d = new Date(iso);
+      return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    };
+    const days = new Set(sessions.map((s) => dayKey(s.date)));
+    let streak = 0;
+    const cursor = new Date();
+    // Allow streak to start from yesterday if nothing trained today yet
+    if (!days.has(dayKey(cursor.toISOString()))) {
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    while (days.has(dayKey(cursor.toISOString()))) {
+      streak++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return streak;
+  };
+
+  const streak = computeStreak();
+
   return (
     <div className="history">
       <div className="history-header">
@@ -49,7 +72,16 @@ export default function History({ unit, onViewSession, onExercises }: Props) {
           <p>Start a workout to see your history here!</p>
         </div>
       ) : (
-        <div className="session-list">
+        <>
+          {streak > 0 && (
+            <div className="streak-banner">
+              <span className="streak-flame">🔥</span>
+              <span>
+                <strong>{streak}</strong> day training streak — keep it going!
+              </span>
+            </div>
+          )}
+          <div className="session-list">
           {sessions.map((session) => (
             <div
               key={session.id}
@@ -76,7 +108,8 @@ export default function History({ unit, onViewSession, onExercises }: Props) {
               </button>
             </div>
           ))}
-        </div>
+          </div>
+        </>
       )}
     </div>
   );

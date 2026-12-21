@@ -6,23 +6,35 @@
 }
 
 :root {
-  --primary: #3b82f6;
-  --primary-dark: #2563eb;
+  --primary: #f97316;
+  --primary-dark: #ea580c;
+  --primary-soft: rgba(249, 115, 22, 0.12);
+  --accent: #a855f7;
+  --accent-soft: rgba(168, 85, 247, 0.12);
+  --gold: #fbbf24;
   --danger: #ef4444;
   --danger-dark: #dc2626;
   --success: #22c55e;
-  --bg: #0f172a;
-  --bg-card: #1e293b;
-  --bg-input: #334155;
-  --text: #f1f5f9;
-  --text-muted: #94a3b8;
-  --border: #475569;
-  --radius: 8px;
+  --bg: #0c0e14;
+  --bg-card: #171a24;
+  --bg-card-raised: #1e2230;
+  --bg-input: #262b3a;
+  --text: #f4f5f7;
+  --text-muted: #8b93a7;
+  --border: #333a4d;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.35);
+  --shadow-glow: 0 0 24px rgba(249, 115, 22, 0.25);
 }
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: var(--bg);
+  background:
+    radial-gradient(1200px 500px at 50% -100px, rgba(249, 115, 22, 0.07), transparent 70%),
+    radial-gradient(900px 400px at 90% 110%, rgba(168, 85, 247, 0.05), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
   color: var(--text);
   line-height: 1.5;
 }
@@ -51,7 +63,7 @@ body {
   left: 0;
   right: 0;
   display: flex;
-  background: rgba(30, 41, 59, 0.85);
+  background: rgba(16, 18, 26, 0.85);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
   border-top: 1px solid rgba(71, 85, 105, 0.5);
@@ -100,7 +112,22 @@ body {
 }
 
 .tab.active svg {
-  filter: drop-shadow(0 0 6px rgba(59, 130, 246, 0.4));
+  filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.5));
+}
+
+.tab.active::before {
+  content: '';
+  position: absolute;
+  top: -0.4rem;
+  left: 25%;
+  right: 25%;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+}
+
+.tab {
+  position: relative;
 }
 
 .tab-label {
@@ -270,8 +297,15 @@ h3 {
 
 .template-card {
   background: var(--bg-card);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 1rem;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.15s ease, border-color 0.2s;
+}
+
+.template-card:active {
+  transform: scale(0.99);
 }
 
 .template-info h2 {
@@ -666,15 +700,29 @@ h3 {
   color: var(--text-muted);
 }
 
-/* Mobile adjustments */
-@media (max-width: 400px) {
+/* Mobile adjustments: keep inputs compact, full-width only for action buttons */
+@media (max-width: 480px) {
   .set-input {
     flex-wrap: wrap;
   }
-  
-  .set-input .btn {
-    width: 100%;
-    margin-top: 0.5rem;
+
+  .set-input .btn.primary,
+  .set-input .note-toggle {
+    flex: 1;
+  }
+
+  .input-group input {
+    width: 60px;
+  }
+
+  .weight-stepper .weight-input {
+    width: 3.75rem;
+  }
+
+  .btn.step {
+    width: 2.5rem;
+    height: 2.5rem;
+    min-width: 2.5rem;
   }
 }
 
@@ -959,28 +1007,38 @@ h3 {
   display: flex;
   align-items: center;
   gap: 0.25rem;
+  flex-shrink: 0;
 }
 
 .weight-stepper .weight-input {
-  width: 5rem;
+  width: 4.25rem;
   text-align: center;
 }
 
 .btn.step {
-  width: 2.5rem;
-  height: 2.5rem;
-  min-width: 2.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-width: 2.75rem;
   padding: 0;
-  font-size: 1.2rem;
+  font-size: 1.3rem;
   font-weight: 700;
   line-height: 1;
-  border-radius: var(--radius, 8px);
-  background: var(--bg-input, #2a2a2a);
-  color: var(--text, inherit);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text);
+  transition: background 0.15s, transform 0.1s;
+}
+
+.btn.step:hover {
+  background: var(--border);
 }
 
 .btn.step:active {
-  transform: scale(0.95);
+  transform: scale(0.92);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
 }
 
 /* ---- Favorites ---- */
@@ -995,21 +1053,150 @@ h3 {
   background: transparent;
   font-size: 1.3rem;
   padding: 0.25rem 0.5rem;
-  opacity: 0.5;
+  opacity: 0.4;
+  transition: opacity 0.2s, transform 0.2s;
 }
 
 .btn.favorite-toggle.active {
   opacity: 1;
+  animation: star-pop 0.35s ease;
+}
+
+@keyframes star-pop {
+  0% { transform: scale(1) rotate(0deg); }
+  40% { transform: scale(1.5) rotate(18deg); }
+  100% { transform: scale(1) rotate(0deg); }
 }
 
 .template-card.favorite {
-  border-left: 3px solid rgb(234, 179, 8);
+  border-left: 3px solid var(--gold);
+  background:
+    linear-gradient(135deg, rgba(251, 191, 36, 0.06), transparent 40%),
+    var(--bg-card);
 }
 
 .btn.show-more {
   width: 100%;
   margin: 0.5rem 0;
   background: transparent;
-  color: var(--text-muted, #999);
+  border: 1px dashed var(--border);
+  color: var(--text-muted);
   font-size: 0.9rem;
+}
+
+.btn.show-more:hover {
+  border-color: var(--primary);
+  color: var(--text);
+}
+
+/* ---- Design refresh: cards & lists ---- */
+.exercise-card,
+.session-card,
+.exercise-detail,
+.exercise-tile,
+.setting-item,
+.history-entry,
+.exercise-item {
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+}
+
+.session-card {
+  transition: background 0.2s, transform 0.15s, border-color 0.2s;
+}
+
+.session-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.exercise-tile:hover {
+  box-shadow: var(--shadow-glow);
+}
+
+.btn.primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  box-shadow: 0 2px 10px rgba(249, 115, 22, 0.3);
+}
+
+.btn.primary:hover {
+  filter: brightness(1.1);
+}
+
+.toggle-btn.active {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+}
+
+/* PR badge gets a little shine */
+.pr-badge,
+.last-session.pr {
+  animation: pr-glow 2.5s ease-in-out infinite;
+}
+
+@keyframes pr-glow {
+  0%, 100% { box-shadow: 0 0 0 rgba(34, 197, 94, 0); }
+  50% { box-shadow: 0 0 14px rgba(34, 197, 94, 0.35); }
+}
+
+/* New set slides in */
+.logged-set {
+  animation: set-in 0.25s ease;
+}
+
+@keyframes set-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Overload suggestion icons bounce gently */
+.overload-suggestion {
+  border-radius: var(--radius-sm);
+}
+
+.overload-suggestion.increase {
+  animation: suggestion-in 0.3s ease;
+}
+
+@keyframes suggestion-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Streak banner */
+.streak-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.15), rgba(168, 85, 247, 0.1));
+  border: 1px solid rgba(249, 115, 22, 0.35);
+  border-radius: var(--radius);
+  font-size: 0.95rem;
+}
+
+.streak-banner strong {
+  font-size: 1.2rem;
+  color: var(--primary);
+}
+
+.streak-flame {
+  font-size: 1.6rem;
+  animation: flame-flicker 1.6s ease-in-out infinite;
+}
+
+@keyframes flame-flicker {
+  0%, 100% { transform: scale(1) rotate(-3deg); }
+  50% { transform: scale(1.12) rotate(3deg); }
+}
+
+/* Reduce motion for those who ask */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
