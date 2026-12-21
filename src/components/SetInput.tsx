@@ -40,6 +40,12 @@ export default function SetInput({
     setWeight(roundWeight(Math.max(0, base + direction * weightStep)).toString());
   };
 
+  const adjustReps = (direction: 1 | -1) => {
+    const current = parseInt(reps);
+    const base = isNaN(current) ? targetReps : current;
+    setReps(Math.max(1, base + direction).toString());
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -103,7 +109,15 @@ export default function SetInput({
           </button>
           <span className="unit">{unit}</span>
         </div>
-        <div className="input-group">
+        <div className="input-group weight-stepper">
+          <button
+            type="button"
+            className="btn step"
+            onClick={() => adjustReps(-1)}
+            title="-1 rep"
+          >
+            −
+          </button>
           <input
             type="number"
             min="1"
@@ -112,6 +126,14 @@ export default function SetInput({
             placeholder="Reps"
             className="reps-input"
           />
+          <button
+            type="button"
+            className="btn step"
+            onClick={() => adjustReps(1)}
+            title="+1 rep"
+          >
+            +
+          </button>
           <span className="unit">reps</span>
         </div>
         <button
