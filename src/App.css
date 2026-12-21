@@ -14,7 +14,7 @@
   --gold: #fbbf24;
   --danger: #ef4444;
   --danger-dark: #dc2626;
-  --success: #22c55e;
+  --success: #4ade80; /* kept distinct from the neon primary */
   --bg: #0c0e14;
   --bg-card: #171a24;
   --bg-card-raised: #1e2230;
@@ -1019,8 +1019,8 @@ h3 {
 }
 
 .overload-suggestion.deload {
-  background: rgba(249, 115, 22, 0.1);
-  border: 1px solid rgba(249, 115, 22, 0.3);
+  background: rgba(34, 255, 136, 0.1);
+  border: 1px solid rgba(34, 255, 136, 0.3);
 }
 
 /* ---- Weight stepper ---- */
