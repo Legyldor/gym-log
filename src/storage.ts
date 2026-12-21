@@ -15,6 +15,7 @@ const defaultSettings: Settings = {
   restTimerSeconds: 90,
   weightStep: 2.5,
   theme: 'retro',
+  notifyRestEnd: false,
 };
 
 // Migrate older settings objects that miss new fields
@@ -28,6 +29,7 @@ function normalizeSettings(raw: Settings): Settings {
         ? raw.weightStep
         : defaultSettings.weightStep,
     theme: raw.theme === 'retro' || raw.theme === 'neon' ? raw.theme : defaultSettings.theme,
+    notifyRestEnd: raw.notifyRestEnd === true,
   };
 }
 

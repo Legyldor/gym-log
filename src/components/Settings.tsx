@@ -41,6 +41,19 @@ export default function SettingsView({ settings, onSettingsChange, onImported }:
     onSettingsChange(newSettings);
   };
 
+  const handleNotifyChange = async (enabled: boolean) => {
+    if (enabled && 'Notification' in window && Notification.permission !== 'granted') {
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        setImportStatus({ state: 'error', error: 'Notification permission denied. Enable it in iOS Settings > Notifications.' });
+        return;
+      }
+    }
+    const newSettings = { ...settings, notifyRestEnd: enabled };
+    saveSettings(newSettings);
+    onSettingsChange(newSettings);
+  };
+
   // Suggested step options depend on the unit (kg plates vs lbs plates)
   const weightStepOptions = settings.unit === 'kg' ? [1.25, 2.5, 5] : [2.5, 5, 10];
 
@@ -129,6 +142,29 @@ export default function SettingsView({ settings, onSettingsChange, onImported }:
               {seconds === 0 ? 'Off' : `${seconds}s`}
             </button>
           ))}
+        </div>
+      </div>
+
+      <div className="setting-item">
+        <label>Notify When Rest Ends</label>
+        <p className="setting-description">
+          Sends a system notification when the rest timer finishes — works even
+          with the screen off, if you installed the app on your home screen
+          (iOS 16.4+). Off by default.
+        </p>
+        <div className="toggle-group">
+          <button
+            className={`toggle-btn ${!settings.notifyRestEnd ? 'active' : ''}`}
+            onClick={() => handleNotifyChange(false)}
+          >
+            Off
+          </button>
+          <button
+            className={`toggle-btn ${settings.notifyRestEnd ? 'active' : ''}`}
+            onClick={() => handleNotifyChange(true)}
+          >
+            🔔 On
+          </button>
         </div>
       </div>
 

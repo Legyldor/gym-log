@@ -45,6 +45,7 @@ export interface Settings {
   restTimerSeconds: number; // default rest timer duration
   weightStep: number; // weight increment for +/- buttons (kg or lbs depending on unit)
   theme: 'retro' | 'neon'; // color theme (pixel sci-fi 'retro' or green 'neon')
+  notifyRestEnd: boolean; // fire a system notification when the rest timer ends
 }
 
 // App view state
