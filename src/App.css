@@ -1,3 +1,12 @@
+/* ===== Pixel font (Press Start 2P, SIL OFL) — bundled locally for offline use ===== */
+@font-face {
+  font-family: 'Press Start 2P';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/press-start-2p.woff2') format('woff2');
+}
+
 /* Reset and base styles */
 * {
   box-sizing: border-box;
@@ -14,7 +23,7 @@
   --gold: #fbbf24;
   --danger: #ef4444;
   --danger-dark: #dc2626;
-  --success: #4ade80; /* kept distinct from the neon primary */
+  --success: #4ade80;
   --bg: #0c0e14;
   --bg-card: #171a24;
   --bg-card-raised: #1e2230;
@@ -34,21 +43,15 @@
   position: fixed;
   inset: 0;
   pointer-events: none;
+  --grid-line: transparent;
+  --scanlines: transparent;
   background:
     radial-gradient(1200px 500px at 50% -100px, var(--primary-soft), transparent 70%),
-    radial-gradient(900px 400px at 90% 110%, var(--accent-soft), transparent 70%);
+    radial-gradient(900px 400px at 90% 110%, var(--accent-soft), transparent 70%),
+    repeating-linear-gradient(0deg, var(--grid-line) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(90deg, var(--grid-line) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(0deg, var(--scanlines) 0 1px, transparent 1px 3px);
   z-index: 0;
-}
-
-/* Ember (orange) theme override */
-[data-theme='ember'] {
-  --primary: #f97316;
-  --primary-dark: #ea580c;
-  --primary-soft: rgba(249, 115, 22, 0.12);
-  --accent: #a855f7;
-  --accent-soft: rgba(168, 85, 247, 0.12);
-  --border: #333a4d;
-  --shadow-glow: 0 0 24px rgba(249, 115, 22, 0.25);
 }
 
 body {
@@ -1146,16 +1149,107 @@ h3 {
   --btn-primary-text: #052e18;
 }
 
-[data-theme='ember'] {
-  --btn-primary-text: #fff;
-}
-
 .btn.primary:hover {
   filter: brightness(1.1);
 }
 
 .toggle-btn.active {
   background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+}
+
+/* ============================================================
+   RETRO — dark sci-fi pixel-art theme (default)
+   Terminal green + amber, pixel font, chunky borders, CRT scanlines
+   ============================================================ */
+[data-theme='retro'] {
+  --primary: #53d769;
+  --primary-dark: #2aa549;
+  --primary-soft: rgba(83, 215, 105, 0.1);
+  --accent: #ffb454;
+  --accent-soft: rgba(255, 180, 84, 0.08);
+  --gold: #ffd866;
+  --danger: #ff5c57;
+  --danger-dark: #d93a36;
+  --success: #53d769;
+  --bg: #0d1117;
+  --bg-card: #141b23;
+  --bg-card-raised: #1b242e;
+  --bg-input: #0a0e13;
+  --text: #d9e2ec;
+  --text-muted: #7d8b9c;
+  --border: #2c3a4a;
+  --radius: 0px;
+  --radius-sm: 0px;
+  --shadow-card: 3px 3px 0 rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 12px rgba(83, 215, 105, 0.3);
+  --btn-primary-text: #06130a;
+  --grid-line: rgba(83, 215, 105, 0.05);
+  --scanlines: rgba(0, 0, 0, 0.16);
+}
+
+/* Pixel font for headings and tabs */
+[data-theme='retro'] h1,
+[data-theme='retro'] h2,
+[data-theme='retro'] h3 {
+  font-family: 'Press Start 2P', monospace;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+}
+
+[data-theme='retro'] h1 {
+  font-size: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+[data-theme='retro'] .tab {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.42rem;
+  letter-spacing: 0.02em;
+}
+
+/* Chunky terminal-style cards */
+[data-theme='retro'] .card {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* Solid retro buttons — no gradients */
+[data-theme='retro'] .btn.primary,
+[data-theme='retro'] .toggle-btn.active {
+  background: var(--primary);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
+}
+
+[data-theme='retro'] .btn.primary:hover,
+[data-theme='retro'] .toggle-btn.active:hover {
+  background: var(--primary-dark);
+  color: #eafff0;
+  filter: none;
+}
+
+/* Retro tab bar: no blur, hard edge */
+[data-theme='retro'] .tabs {
+  background: #0a0e13;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-top: 2px solid var(--primary);
+}
+
+/* Flat terminal inputs */
+[data-theme='retro'] input,
+[data-theme='retro'] select,
+[data-theme='retro'] textarea {
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+}
+
+[data-theme='retro'] input:focus,
+[data-theme='retro'] select:focus,
+[data-theme='retro'] textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
 }
 
 /* PR badge gets a little shine */
@@ -1213,6 +1307,20 @@ h3 {
 .streak-banner strong {
   font-size: 1.2rem;
   color: var(--primary);
+}
+
+[data-theme='retro'] .streak-banner {
+  background: var(--bg-card);
+  border: 1px solid var(--primary);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* No ambient glow in retro mode: grid + scanlines only */
+[data-theme='retro'] .app::before {
+  background:
+    repeating-linear-gradient(0deg, var(--grid-line) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(90deg, var(--grid-line) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(0deg, var(--scanlines) 0 1px, transparent 1px 3px);
 }
 
 .streak-flame {

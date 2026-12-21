@@ -35,7 +35,7 @@ export default function SettingsView({ settings, onSettingsChange, onImported }:
     onSettingsChange(newSettings);
   };
 
-  const handleThemeChange = (theme: 'neon' | 'ember') => {
+  const handleThemeChange = (theme: 'retro' | 'neon') => {
     const newSettings = { ...settings, theme };
     saveSettings(newSettings);
     onSettingsChange(newSettings);
@@ -95,20 +95,20 @@ export default function SettingsView({ settings, onSettingsChange, onImported }:
       <div className="setting-item">
         <label>Theme</label>
         <p className="setting-description">
-          Pick your vibe: neon green or ember orange.
+          Pick your vibe: pixel sci-fi or neon green.
         </p>
         <div className="toggle-group">
+          <button
+            className={`toggle-btn ${settings.theme === 'retro' ? 'active' : ''}`}
+            onClick={() => handleThemeChange('retro')}
+          >
+            👾 Retro
+          </button>
           <button
             className={`toggle-btn ${settings.theme === 'neon' ? 'active' : ''}`}
             onClick={() => handleThemeChange('neon')}
           >
             ⚡ Neon
-          </button>
-          <button
-            className={`toggle-btn ${settings.theme === 'ember' ? 'active' : ''}`}
-            onClick={() => handleThemeChange('ember')}
-          >
-            🔥 Ember
           </button>
         </div>
       </div>
