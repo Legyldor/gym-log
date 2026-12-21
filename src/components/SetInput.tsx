@@ -25,6 +25,7 @@ export default function SetInput({
   const [note, setNote] = useState('');
   const [showNote, setShowNote] = useState(false);
   const [timerKey, setTimerKey] = useState(0); // bump to restart the timer
+  const [bodyweight, setBodyweight] = useState(false);
 
   // Pre-fill the weight when it becomes known (e.g. after loading last session)
   useEffect(() => {
@@ -49,10 +50,10 @@ export default function SetInput({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    const weightNum = parseFloat(weight);
+    const weightNum = bodyweight ? 0 : parseFloat(weight);
     const repsNum = parseInt(reps);
 
-    if (isNaN(weightNum) || weightNum < 0) {
+    if (!bodyweight && (isNaN(weightNum) || weightNum < 0)) {
       alert('Please enter a valid weight');
       return;
     }
@@ -81,6 +82,26 @@ export default function SetInput({
   return (
     <div className="set-input-block">
       <form className="set-input" onSubmit={handleSubmit}>
+        {bodyweight ? (
+          <button
+            type="button"
+            className="btn bodyweight-toggle active"
+            onClick={() => setBodyweight(false)}
+            title="Back to weighted sets"
+          >
+            BW
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="btn bodyweight-toggle"
+            onClick={() => setBodyweight(true)}
+            title="Bodyweight set (no weight)"
+          >
+            BW
+          </button>
+        )}
+        {!bodyweight && (
         <div className="input-group weight-stepper">
           <button
             type="button"
@@ -109,6 +130,7 @@ export default function SetInput({
           </button>
           <span className="unit">{unit}</span>
         </div>
+        )}
         <div className="input-group weight-stepper">
           <button
             type="button"

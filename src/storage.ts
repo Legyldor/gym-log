@@ -196,6 +196,7 @@ export function getPersonalBest(
 
 export type OverloadSuggestion =
   | { kind: 'increase'; weight: number }
+  | { kind: 'increase-reps'; weight: 0 }
   | { kind: 'hold'; reason: 'first-time' | 'keep-up' }
   | { kind: 'deload' };
 
@@ -227,6 +228,10 @@ export function getOverloadSuggestion(
   );
 
   if (repsReachedTarget) {
+    // Bodyweight exercise: no weight to add, push for one more rep instead
+    if (weight === 0) {
+      return { kind: 'increase-reps', weight: 0 };
+    }
     return { kind: 'increase', weight: roundWeight(weight + weightStep) };
   }
   if (repsTooClose) {

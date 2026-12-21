@@ -1,5 +1,5 @@
 import { getSession } from '../storage';
-import { formatDate } from '../utils';
+import { formatDate, formatWeight } from '../utils';
 
 interface Props {
   sessionId: string;
@@ -61,7 +61,7 @@ export default function SessionDetail({ sessionId, unit, onBack }: Props) {
                   <li key={index}>
                     <span className="set-number">Set {index + 1}:</span>
                     <span className="set-value">
-                      {set.weight} {unit} x {set.reps} reps
+                      {formatWeight(set.weight, unit)} x {set.reps} reps
                       {set.note && <span className="set-note"> — {set.note}</span>}
                     </span>
                   </li>

@@ -1,5 +1,5 @@
 import { getExerciseHistory, getPersonalBest } from '../storage';
-import { formatDateShort, formatTimeAgo } from '../utils';
+import { formatDateShort, formatTimeAgo, formatWeight } from '../utils';
 
 interface Props {
   exerciseName: string;
@@ -36,7 +36,7 @@ export default function ExerciseHistory({
           <div className="exercise-history-summary">
             {pr && (
               <span className="pr-badge">
-                🏆 PR: {pr.weight} {unit} x {pr.reps} ({formatDateShort(pr.date)})
+                🏆 PR: {formatWeight(pr.weight, unit)} x {pr.reps} ({formatDateShort(pr.date)})
               </span>
             )}
             <span className="sessions-count">
@@ -61,8 +61,7 @@ export default function ExerciseHistory({
                 <div className="history-entry-sets">
                   {entry.sets.map((set, i) => (
                     <span key={i} className="history-set-chip">
-                      {set.weight}
-                      {unit}x{set.reps}
+                      {formatWeight(set.weight, unit)}x{set.reps}
                     </span>
                   ))}
                 </div>

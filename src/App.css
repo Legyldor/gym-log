@@ -817,6 +817,21 @@ h3 {
   color: var(--text-muted);
 }
 
+/* Bodyweight toggle: log sets with no weight (pull-ups, dips, ...) */
+.btn.bodyweight-toggle {
+  padding: 0.5rem 0.65rem;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.btn.bodyweight-toggle.active {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
 .btn.note-toggle.active {
   border-color: var(--primary);
   color: var(--primary);

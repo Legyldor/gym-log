@@ -54,6 +54,11 @@ export function roundWeight(value: number): number {
   return Math.round(value * 10) / 10;
 }
 
+// Format a set's weight for display: 0 means bodyweight
+export function formatWeight(weight: number, unit: 'kg' | 'lbs'): string {
+  return weight === 0 ? 'BW' : `${weight} ${unit}`;
+}
+
 // Convert weight between units
 export function convertWeight(weight: number, from: 'kg' | 'lbs', to: 'kg' | 'lbs'): number {
   if (from === to) return weight;

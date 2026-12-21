@@ -13,6 +13,10 @@ function formatTime(totalSeconds: number): string {
 }
 
 export default function RestTimer({ duration, onDone }: Props) {
+  // Store the absolute end time instead of counting down: setInterval is
+  // throttled/paused when the tab is in the background or the screen is off,
+  // but Date.now() keeps advancing, so the timer stays accurate.
+  const endTimeRef = useRef<number>(Date.now() + duration * 1000);
   const [remaining, setRemaining] = useState(duration);
   const [finished, setFinished] = useState(false);
   const onDoneRef = useRef(onDone);
@@ -21,17 +25,30 @@ export default function RestTimer({ duration, onDone }: Props) {
   useEffect(() => {
     if (finished) return;
 
-    const interval = setInterval(() => {
-      setRemaining((prev) => {
-        if (prev <= 1) {
-          setFinished(true);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+    const tick = () => {
+      const secsLeft = Math.ceil((endTimeRef.current - Date.now()) / 1000);
+      if (secsLeft <= 0) {
+        setRemaining(0);
+        setFinished(true);
+      } else {
+        setRemaining(secsLeft);
+      }
+    };
 
-    return () => clearInterval(interval);
+    tick(); // recompute immediately on mount / resume
+
+    const interval = setInterval(tick, 250);
+
+    // Also recompute when the app becomes visible again (mobile resume)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') tick();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [finished]);
 
   useEffect(() => {
@@ -47,8 +64,10 @@ export default function RestTimer({ duration, onDone }: Props) {
   };
 
   const addTime = () => {
+    // Extend from now (not from the old end time) so +30s is always real
+    endTimeRef.current = Date.now() + 30_000;
     setFinished(false);
-    setRemaining((prev) => prev + 30);
+    setRemaining(30);
   };
 
   const progress = duration > 0 ? Math.max(0, Math.min(1, remaining / duration)) : 0;

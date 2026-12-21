@@ -1,6 +1,7 @@
 import type { LoggedExercise, LoggedSet } from '../types';
 import { getLastWeightForExercise, getPersonalBest, getOverloadSuggestion } from '../storage';
 import SetInput from './SetInput';
+import { formatWeight } from '../utils';
 
 interface Props {
   exercise: LoggedExercise;
@@ -59,7 +60,7 @@ export default function ExerciseCard({
           <span className="values">
             {lastSets.map((s, i) => (
               <span key={i}>
-                {s.weight}{unit}x{s.reps}
+                {formatWeight(s.weight, unit)}x{s.reps}
                 {i < lastSets.length - 1 ? ', ' : ''}
               </span>
             ))}
@@ -71,11 +72,16 @@ export default function ExerciseCard({
         <div className="last-session pr">
           <span className="label">PR:</span>
           <span className="values">
-            {pr.weight}{unit} x {pr.reps}
+            {formatWeight(pr.weight, unit)} x {pr.reps}
           </span>
         </div>
       )}
 
+      {suggestion.kind === 'increase-reps' && (
+        <div className="overload-suggestion increase">
+          💪 Bodyweight win! Next session: add 1 rep on every set
+        </div>
+      )}
       {suggestion.kind === 'increase' && (
         <div className="overload-suggestion increase">
           <span>
@@ -100,7 +106,7 @@ export default function ExerciseCard({
           <div key={index} className="logged-set">
             <span className="set-number">Set {index + 1}:</span>
             <span className="set-value">
-              {set.weight} {unit} x {set.reps} reps
+              {formatWeight(set.weight, unit)} x {set.reps} reps
               {set.note && <span className="set-note"> — {set.note}</span>}
             </span>
             <button
