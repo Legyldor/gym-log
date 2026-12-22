@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Plus, Minus, Check, PenLine } from 'lucide-react';
 import type { LoggedSet } from '../types';
 import { roundWeight } from '../utils';
@@ -27,6 +27,11 @@ export default function SetInput({
   const [showNote, setShowNote] = useState(false);
   const [timerKey, setTimerKey] = useState(0); // bump to restart the timer
   const [bodyweight, setBodyweight] = useState(false);
+  const [justLogged, setJustLogged] = useState(false);
+  const flashTimeout = useRef<number | undefined>(undefined);
+
+  // Clean up the flash timer on unmount
+  useEffect(() => () => window.clearTimeout(flashTimeout.current), []);
 
   // Pre-fill the weight when it becomes known (e.g. after loading last session)
   useEffect(() => {
@@ -78,20 +83,17 @@ export default function SetInput({
     if (restTimerSeconds > 0) {
       setTimerKey((k) => k + 1);
     }
+
+    // Brief "Logged!" confirmation on the button
+    setJustLogged(true);
+    window.clearTimeout(flashTimeout.current);
+    flashTimeout.current = window.setTimeout(() => setJustLogged(false), 1200);
   };
 
   return (
     <div className="set-input-block">
       <form className="set-input" onSubmit={handleSubmit}>
         <div className="set-row">
-          <button
-            type="button"
-            className={`btn bodyweight-toggle ${bodyweight ? 'active' : ''}`}
-            onClick={() => setBodyweight((v) => !v)}
-            title={bodyweight ? 'Back to weighted sets' : 'Bodyweight set (no weight)'}
-          >
-            BW
-          </button>
           {!bodyweight && (
           <div className="input-group weight-stepper">
             <button
@@ -130,6 +132,14 @@ export default function SetInput({
           >
             <PenLine size={16} aria-hidden="true" />
           </button>
+          <button
+            type="button"
+            className={`btn bodyweight-toggle ${bodyweight ? 'active' : ''}`}
+            onClick={() => setBodyweight((v) => !v)}
+            title={bodyweight ? 'Back to weighted sets' : 'Bodyweight set (no weight)'}
+          >
+            BW
+          </button>
         </div>
         <div className="set-row reps-row">
           <div className="input-group weight-stepper">
@@ -159,9 +169,12 @@ export default function SetInput({
             </button>
             <span className="unit">reps</span>
           </div>
-          <button type="submit" className="btn primary log-set-btn">
-            <Check size={18} aria-hidden="true" />
-            Log Set
+          <button
+            type="submit"
+            className={`btn primary log-set-btn${justLogged ? ' logged' : ''}`}
+          >
+            <Check size={20} aria-hidden="true" />
+            {justLogged ? 'Logged!' : 'Log Set'}
           </button>
         </div>
         {showNote && (
