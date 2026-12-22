@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icons/favicon.ico', 'icons/apple-touch-icon.png'],
+      includeAssets: ['icons/favicon.ico', 'icons/apple-touch-icon-v2.png'],
       // The manifest lives at public/manifest.webmanifest so it can include
       // display_override (minimal-ui), which iOS uses to let the fixed tab bar
       // sit in the home indicator safe area. vite-plugin-pwa's manifest types

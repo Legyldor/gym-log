@@ -56,7 +56,6 @@ if __name__ == '__main__':
         ('pwa-512.png', 512, 1),
         ('pwa-maskable-192.png', 192, 0.85),
         ('pwa-maskable-512.png', 512, 0.85),
-        ('apple-touch-icon.png', 180, 1),
         ('apple-touch-icon-v2.png', 180, 1),
     ]:
         image = render(size, scale)
@@ -69,6 +68,4 @@ if __name__ == '__main__':
         assert bright > size * size * 0.05, name
         print(f'{name}: {size}x{size}, RGB, colors verified')
     render(256).save(ICONS / 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48), (64, 64)])
-    (ICONS / 'pwa-icon.svg').write_text(svg())
-    (ICONS / 'maskable-icon.svg').write_text(svg(0.85))
     (ROOT / 'public' / 'favicon.svg').write_text(svg())
