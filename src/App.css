@@ -551,48 +551,155 @@ h3 {
   color: var(--border);
 }
 
-/* Set Input */
-.set-input {
+/* Hevy-style per-set logging rows */
+.set-rows {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--border);
+  margin-top: 0.9rem;
 }
 
 .set-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  width: 100%;
+  gap: 0.4rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius);
+  background: var(--bg-input);
 }
 
-.set-row .weight-stepper {
+.set-row .row-index {
+  flex: 0 0 3.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.set-row.done .row-index {
+  color: var(--success);
+}
+
+.set-row .logged-value {
   flex: 1;
   min-width: 0;
+  font-weight: 600;
+  color: var(--success);
 }
 
-/* Right-side icon toggles: fixed square so steppers align across rows */
-.set-row .btn.note-toggle,
-.set-row .btn.bodyweight-toggle {
-  width: 2.75rem;
-  height: 2.75rem;
-  flex: 0 0 2.75rem;
+.mini-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.set-row .row-input {
+  width: 3.1rem;
+  padding: 0.45rem 0.2rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.set-row .row-input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.set-row .row-input:disabled {
+  opacity: 0.45;
+}
+
+.set-row .btn.step.small {
+  width: 2rem;
+  height: 2rem;
+  min-width: 2rem;
+  padding: 0;
+  border-radius: 10px;
+}
+
+.set-row .row-unit {
+  flex: 0 0 auto;
+  min-width: 1.9rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.set-row .btn.tiny {
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 2rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0;
+  font-size: 0.7rem;
+  border-radius: 10px;
 }
 
-/* Reps stepper on row 2 starts indented (BW width + gap) to line up with weight field */
-.set-row.reps-row {
-  padding-left: calc(2.75rem + 0.5rem);
+.set-row .set-check {
+  width: 2.6rem;
+  height: 2.6rem;
+  flex: 0 0 2.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 12px;
+  margin-left: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.set-row .log-set-btn {
-  flex: 0 0 auto;
+.set-row .note-input.row-note {
+  flex-basis: 100%;
+  margin-top: 0.3rem;
 }
+
+.set-row .btn.icon.small.danger {
+  margin-left: auto;
+}
+
+.add-set {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  margin-top: 0.6rem;
+  padding: 0.6rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.add-set:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.remove-extra {
+  align-self: center;
+  margin-top: 0.25rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.btn.ghost {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+}
+
+
 
 .input-group {
   display: flex;
@@ -793,11 +900,7 @@ h3 {
 
 /* Mobile adjustments: taller fields, roomy touch targets */
 @media (max-width: 480px) {
-  .set-input {
-    gap: 0.6rem;
-  }
-
-  .input-group input {
+    .input-group input {
     width: 60px;
   }
 
@@ -816,25 +919,7 @@ h3 {
   }
 }
 
-/* Log Set button: icon + label inline */
-.log-set-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  height: 2.75rem;
-  padding: 0 1.1rem;
-  font-weight: 700;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
 /* ===== New features: rest timer, set notes, exercise history ===== */
-
-/* Set input block (form + timer) */
-.set-input-block {
-  margin-top: 0.75rem;
-}
 
 .btn.small {
   padding: 0.35rem 0.75rem;
@@ -924,10 +1009,6 @@ h3 {
   background: var(--bg-input);
   color: var(--text);
   font-size: 0.9rem;
-}
-
-.set-input .note-input {
-  flex-basis: 100%;
 }
 
 .set-note {
