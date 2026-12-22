@@ -4,6 +4,7 @@ import { getActiveSession, saveActiveSession, clearActiveSession, saveSession } 
 import { formatDate } from '../utils';
 import { unlockAudio } from '../sound';
 import ExerciseCard from './ExerciseCard';
+import ConfirmDialog from './ConfirmDialog';
 
 interface Props {
   sessionId: string;
@@ -23,6 +24,7 @@ export default function ActiveSession({
   onViewExerciseHistory,
 }: Props) {
   const [session, setSession] = useState<WorkoutSession | null>(null);
+  const [dialog, setDialog] = useState<'finish' | 'cancel' | 'empty' | null>(null);
 
   // Unlock audio on first user interaction (required by mobile browsers)
   useEffect(() => {
@@ -79,17 +81,15 @@ export default function ActiveSession({
     updateSession(updated);
   };
 
-  const handleFinish = () => {
+  const handleFinishClick = () => {
     if (!session) return;
 
     const hasAnySets = session.exercises.some((ex) => ex.sets.length > 0);
-    if (!hasAnySets) {
-      if (confirm('No sets logged. Discard this session?')) {
-        clearActiveSession();
-        onEnd();
-      }
-      return;
-    }
+    setDialog(hasAnySets ? 'finish' : 'empty');
+  };
+
+  const doFinish = () => {
+    if (!session) return;
 
     const completedSession: WorkoutSession = {
       ...session,
@@ -101,11 +101,18 @@ export default function ActiveSession({
     onEnd();
   };
 
-  const handleCancel = () => {
-    if (confirm('Discard this workout session?')) {
-      clearActiveSession();
-      onEnd();
-    }
+  const doDiscardEmpty = () => {
+    clearActiveSession();
+    onEnd();
+  };
+
+  const handleCancelClick = () => {
+    setDialog('cancel');
+  };
+
+  const doCancel = () => {
+    clearActiveSession();
+    onEnd();
   };
 
   if (!session) {
@@ -143,13 +150,52 @@ export default function ActiveSession({
       </div>
 
       <div className="session-actions">
-        <button className="btn danger" onClick={handleCancel}>
+        <button className="btn danger" onClick={handleCancelClick}>
           Cancel
         </button>
-        <button className="btn primary large" onClick={handleFinish}>
+        <button className="btn primary large" onClick={handleFinishClick}>
           Finish Workout
         </button>
       </div>
+
+      {dialog === 'finish' && (
+        <ConfirmDialog
+          title="Finish workout?"
+          confirmLabel="Finish"
+          tone="primary"
+          onConfirm={() => {
+            setDialog(null);
+            doFinish();
+          }}
+          onCancel={() => setDialog(null)}
+        />
+      )}
+
+      {dialog === 'cancel' && (
+        <ConfirmDialog
+          title="Discard workout?"
+          message="All logged sets for this session will be lost. This cannot be undone."
+          confirmLabel="Discard"
+          onConfirm={() => {
+            setDialog(null);
+            doCancel();
+          }}
+          onCancel={() => setDialog(null)}
+        />
+      )}
+
+      {dialog === 'empty' && (
+        <ConfirmDialog
+          title="No sets logged"
+          message="You haven't logged any sets yet. Discard this session?"
+          confirmLabel="Discard"
+          onConfirm={() => {
+            setDialog(null);
+            doDiscardEmpty();
+          }}
+          onCancel={() => setDialog(null)}
+        />
+      )}
     </div>
   );
 }

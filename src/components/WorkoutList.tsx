@@ -9,6 +9,7 @@ import {
   toggleFavoriteTemplate,
 } from '../storage';
 import { generateId } from '../utils';
+import ConfirmDialog from './ConfirmDialog';
 
 interface Props {
   onCreateNew: () => void;
@@ -20,6 +21,7 @@ interface Props {
 export default function WorkoutList({ onCreateNew, onEdit, onStartSession }: Props) {
   const [templates, setTemplates] = useState<WorkoutTemplate[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [showOthers, setShowOthers] = useState(false);
 
   useEffect(() => {
@@ -28,11 +30,16 @@ export default function WorkoutList({ onCreateNew, onEdit, onStartSession }: Pro
   }, []);
 
   const handleDelete = (id: string) => {
-    if (confirm('Delete this workout template?')) {
-      deleteTemplate(id);
+    setPendingDeleteId(id);
+  };
+
+  const doDelete = () => {
+    if (pendingDeleteId) {
+      deleteTemplate(pendingDeleteId);
       setTemplates(getTemplates());
-      setFavorites(getFavoriteTemplateIds().filter((favId) => favId !== id));
+      setFavorites(getFavoriteTemplateIds().filter((favId) => favId !== pendingDeleteId));
     }
+    setPendingDeleteId(null);
   };
 
   const handleToggleFavorite = (templateId: string) => {
@@ -117,6 +124,16 @@ export default function WorkoutList({ onCreateNew, onEdit, onStartSession }: Pro
               />
             ))}
         </div>
+      )}
+
+      {pendingDeleteId && (
+        <ConfirmDialog
+          title="Delete workout?"
+          message="This workout template will be permanently removed."
+          confirmLabel="Delete"
+          onConfirm={doDelete}
+          onCancel={() => setPendingDeleteId(null)}
+        />
       )}
     </div>
   );

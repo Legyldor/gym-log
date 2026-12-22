@@ -3,6 +3,7 @@ import { Flame, ScrollText } from 'lucide-react';
 import type { WorkoutSession } from '../types';
 import { getSessions, deleteSession } from '../storage';
 import { formatDate } from '../utils';
+import ConfirmDialog from './ConfirmDialog';
 
 interface Props {
   unit: 'kg' | 'lbs';
@@ -12,6 +13,7 @@ interface Props {
 
 export default function History({ unit, onViewSession, onExercises }: Props) {
   const [sessions, setSessions] = useState<WorkoutSession[]>([]);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
   useEffect(() => {
     setSessions(getSessions().filter((s) => s.completed));
@@ -19,10 +21,15 @@ export default function History({ unit, onViewSession, onExercises }: Props) {
 
   const handleDelete = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (confirm('Delete this session?')) {
-      deleteSession(id);
+    setPendingDeleteId(id);
+  };
+
+  const doDelete = () => {
+    if (pendingDeleteId) {
+      deleteSession(pendingDeleteId);
       setSessions(getSessions().filter((s) => s.completed));
     }
+    setPendingDeleteId(null);
   };
 
   const getTotalVolume = (session: WorkoutSession): number => {
@@ -111,6 +118,15 @@ export default function History({ unit, onViewSession, onExercises }: Props) {
           ))}
           </div>
         </>
+      )}
+      {pendingDeleteId && (
+        <ConfirmDialog
+          title="Delete session?"
+          message="This session will be permanently removed from your history."
+          confirmLabel="Delete"
+          onConfirm={doDelete}
+          onCancel={() => setPendingDeleteId(null)}
+        />
       )}
     </div>
   );
