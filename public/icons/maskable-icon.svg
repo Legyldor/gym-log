@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#1e1b2e"/>
-  <g stroke="#863bff" stroke-width="30" stroke-linecap="round">
+  <rect width="512" height="512" fill="#303446"/>
+  <g stroke="#239ed5" stroke-width="30" stroke-linecap="round">
     <line x1="136" y1="256" x2="376" y2="256"/>
     <line x1="166" y1="186" x2="166" y2="326"/>
     <line x1="346" y1="186" x2="346" y2="326"/>

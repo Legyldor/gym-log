@@ -23,7 +23,7 @@ GitHub Pages (auto-deploy on push to `main`).
 - **Pure helpers** — dates, weight math, and formatting go in
   `src/utils.ts`. Keep components free of formatting logic.
 - **Styling** — one global stylesheet `src/App.css` with a single theme
-  ("Aurora", iOS-inspired OLED dark). Use CSS custom properties
+  ("Catppuccin Frappé, Sapphire accent)"). Use CSS custom properties
   (`--primary`, `--bg-input`, `--border`, ...) defined in `:root` — never
   hardcode colors.
 - **Fonts** — system font stack only (`-apple-system`, SF Pro on iOS). Do not

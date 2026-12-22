@@ -6,38 +6,38 @@
 }
 
 :root {
-  /* ===== Aurora — iOS-inspired OLED dark theme ===== */
-  --primary: #30d158;
-  --primary-dark: #248a3d;
-  --primary-soft: rgba(48, 209, 88, 0.12);
-  --accent: #ff9f0a;
-  --accent-soft: rgba(255, 159, 10, 0.12);
-  --gold: #ffd60a;
-  --danger: #ff453a;
-  --danger-dark: #d7352c;
-  --success: #30d158;
-  --bg: #000000;
-  --bg-card: #1c1c1e;
-  --bg-card-raised: #2c2c2e;
-  --bg-input: #2c2c2e;
-  --text: #ffffff;
-  --text-muted: #98989d;
-  --border: #38383a;
+  /* ===== Catppuccin Frappé — accent Sapphire ===== */
+  --primary: #f4b8e4; /* mauve (brand/CTA, like iOS green today) */
+  --primary-dark: #ca9ee6;
+  --primary-soft: rgba(244, 184, 228, 0.12);
+  --accent: #239ed5; /* sapphire */
+  --accent-soft: rgba(35, 158, 213, 0.14);
+  --gold: #e5c890; /* yellow */
+  --danger: #e78284; /* red */
+  --danger-dark: #ca6b6d;
+  --success: #a6d189; /* green */
+  --bg: #303446; /* base */
+  --bg-card: #292c3c; /* mantle */
+  --bg-card-raised: #414559; /* surface0 */
+  --bg-input: #414559; /* surface0 */
+  --text: #c6d0f5; /* text */
+  --text-muted: #949bb8; /* subtext1 */
+  --border: #51576d; /* surface2 */
   --radius: 16px;
   --radius-sm: 10px;
   --shadow-card: none;
-  --shadow-glow: 0 0 24px rgba(48, 209, 88, 0.18);
+  --shadow-glow: 0 0 24px rgba(244, 184, 228, 0.14);
 }
 
-/* Subtle aurora glow behind content */
+/* Subtle ambient glow behind content */
 .app::before {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(1200px 500px at 50% -100px, var(--primary-soft), transparent 70%),
-    radial-gradient(900px 400px at 90% 110%, var(--accent-soft), transparent 70%);
+    radial-gradient(1200px 500px at 50% -100px, var(--accent-soft), transparent 70%),
+    radial-gradient(900px 400px at 90% 110%, var(--primary-soft), transparent 70%);
   z-index: 0;
 }
 
@@ -74,7 +74,7 @@ body {
   left: 0;
   right: 0;
   display: flex;
-  background: #161617;
+  background: #292c3c;
   border-top: 1px solid var(--border);
   padding: 0.4rem 0.5rem;
   /* Sit above the iOS home indicator */
@@ -117,11 +117,11 @@ body {
 }
 
 .tab.active {
-  color: var(--primary);
+  color: var(--accent);
 }
 
 .tab.active svg {
-  filter: drop-shadow(0 0 6px rgba(48, 209, 88, 0.4));
+  filter: drop-shadow(0 0 6px rgba(35, 158, 213, 0.45));
 }
 
 .tab {
@@ -757,7 +757,7 @@ h3 {
 }
 
 .rest-timer.finished {
-  background: rgba(34, 197, 94, 0.15);
+  background: rgba(166, 209, 137, 0.15);
 }
 
 .rest-timer.finished .rest-time {
@@ -912,9 +912,9 @@ h3 {
 .pr-badge {
   display: inline-block;
   align-self: flex-start;
-  background: rgba(34, 197, 94, 0.15);
+  background: rgba(166, 209, 137, 0.15);
   color: var(--success);
-  border: 1px solid rgba(34, 197, 94, 0.4);
+  border: 1px solid rgba(166, 209, 137, 0.4);
   border-radius: var(--radius);
   padding: 0.35rem 0.75rem;
   font-size: 0.9rem;
@@ -996,8 +996,8 @@ h3 {
 }
 
 .overload-suggestion.increase {
-  background: rgba(34, 197, 94, 0.12);
-  border: 1px solid rgba(34, 197, 94, 0.35);
+  background: rgba(166, 209, 137, 0.12);
+  border: 1px solid rgba(166, 209, 137, 0.35);
   color: var(--text, inherit);
 }
 
@@ -1006,13 +1006,13 @@ h3 {
 }
 
 .overload-suggestion.hold {
-  background: rgba(59, 130, 246, 0.1);
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  background: rgba(35, 158, 213, 0.1);
+  border: 1px solid rgba(35, 158, 213, 0.3);
 }
 
 .overload-suggestion.deload {
-  background: rgba(34, 255, 136, 0.1);
-  border: 1px solid rgba(34, 255, 136, 0.3);
+  background: rgba(166, 209, 137, 0.1);
+  border: 1px solid rgba(166, 209, 137, 0.3);
 }
 
 /* ---- Weight stepper ---- */
@@ -1084,7 +1084,7 @@ h3 {
 .template-card.favorite {
   border-left: 3px solid var(--gold);
   background:
-    linear-gradient(135deg, rgba(251, 191, 36, 0.06), transparent 40%),
+    linear-gradient(135deg, rgba(229, 200, 144, 0.08), transparent 40%),
     var(--bg-card);
 }
 
@@ -1128,8 +1128,8 @@ h3 {
 }
 
 .btn.primary {
-  background: var(--primary);
-  color: #001a08;
+  background: var(--accent);
+  color: #17212b;
   font-weight: 600;
 }
 
@@ -1140,8 +1140,8 @@ h3 {
 }
 
 @keyframes pr-glow {
-  0%, 100% { box-shadow: 0 0 0 rgba(34, 197, 94, 0); }
-  50% { box-shadow: 0 0 14px rgba(34, 197, 94, 0.35); }
+  0%, 100% { box-shadow: 0 0 0 rgba(166, 209, 137, 0); }
+  50% { box-shadow: 0 0 14px rgba(166, 209, 137, 0.35); }
 }
 
 /* New set slides in */
