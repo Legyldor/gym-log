@@ -21,6 +21,7 @@ export default function RestTimer({ duration, onDone }: Props) {
   const endTimeRef = useRef<number>(Date.now() + duration * 1000);
   const [remaining, setRemaining] = useState(duration);
   const [finished, setFinished] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
 
@@ -71,6 +72,11 @@ export default function RestTimer({ duration, onDone }: Props) {
   }, [finished]);
 
   const skip = () => {
+    if (finished) {
+      // Timer already ended: remove the 'Go!' banner entirely.
+      setDismissed(true);
+      return;
+    }
     setFinished(true);
     setRemaining(0);
   };
@@ -83,6 +89,8 @@ export default function RestTimer({ duration, onDone }: Props) {
   };
 
   const progress = duration > 0 ? Math.max(0, Math.min(1, remaining / duration)) : 0;
+
+  if (dismissed) return null;
 
   return (
     <div className={`rest-timer ${finished ? 'finished' : ''}`}>
