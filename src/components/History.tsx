@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Flame } from 'lucide-react';
 import type { WorkoutSession } from '../types';
 import { getSessions, deleteSession } from '../storage';
 import { formatDate } from '../utils';
@@ -75,7 +76,7 @@ export default function History({ unit, onViewSession, onExercises }: Props) {
         <>
           {streak > 0 && (
             <div className="streak-banner">
-              <span className="streak-flame">🔥</span>
+              <Flame size={18} className="streak-flame inline-icon" aria-hidden="true" />
               <span>
                 <strong>{streak}</strong> day training streak — keep it going!
               </span>

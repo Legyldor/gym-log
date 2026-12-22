@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Bell, Check, X } from 'lucide-react';
 import type { Settings } from '../types';
 import { saveSettings, exportData, importData } from '../storage';
 
@@ -136,7 +137,7 @@ export default function SettingsView({ settings, onSettingsChange, onImported }:
             className={`toggle-btn ${settings.notifyRestEnd ? 'active' : ''}`}
             onClick={() => handleNotifyChange(true)}
           >
-            🔔 On
+            <Bell size={16} className="inline-icon" aria-hidden="true" /> On
           </button>
         </div>
       </div>
@@ -193,13 +194,13 @@ export default function SettingsView({ settings, onSettingsChange, onImported }:
         </div>
         {importStatus.state === 'success' && (
           <p className="import-message success">
-            ✅ Import successful: {importStatus.sessions} session
+            <Check size={14} className="inline-icon" aria-hidden="true" /> Import successful: {importStatus.sessions} session
             {importStatus.sessions > 1 ? 's' : ''} and {importStatus.templates}{' '}
             template{importStatus.templates > 1 ? 's' : ''} restored.
           </p>
         )}
         {importStatus.state === 'error' && (
-          <p className="import-message error">❌ {importStatus.error}</p>
+          <p className="import-message error"><X size={14} className="inline-icon" aria-hidden="true" /> {importStatus.error}</p>
         )}
       </div>
     </div>

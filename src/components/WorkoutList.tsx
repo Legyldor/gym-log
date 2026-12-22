@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Star } from 'lucide-react';
 import type { WorkoutTemplate, WorkoutSession, LoggedExercise } from '../types';
 import {
   getTemplates,
@@ -148,7 +149,7 @@ function TemplateCard({
             onClick={() => onToggleFavorite(template.id)}
             title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
           >
-            {isFavorite ? '⭐' : '☆'}
+            <Star size={18} fill={isFavorite ? 'currentColor' : 'none'} aria-hidden="true" />
           </button>
         </div>
         <p className="exercise-count">

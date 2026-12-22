@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Dumbbell } from 'lucide-react';
 import { playTimerDone } from '../sound';
 import { getSettings } from '../storage';
 
@@ -61,7 +62,7 @@ export default function RestTimer({ duration, onDone }: Props) {
       // installed as a PWA on iOS 16.4+; harmless no-op otherwise)
       if (getSettings().notifyRestEnd && 'Notification' in window && Notification.permission === 'granted') {
         try {
-          new Notification('💪 Rest over!', { body: 'Time for your next set.' });
+          new Notification('Rest over!', { body: 'Time for your next set.' });
         } catch {
           // Notification constructor can throw on iOS outside a PWA — ignore
         }
@@ -85,7 +86,11 @@ export default function RestTimer({ duration, onDone }: Props) {
 
   return (
     <div className={`rest-timer ${finished ? 'finished' : ''}`}>
-      <span className="rest-time">{finished ? 'Go! 💪' : formatTime(remaining)}</span>
+      <span className="rest-time">{finished ? (
+          <span className="go-label">Go! <Dumbbell size={18} className="inline-icon" aria-hidden="true" /></span>
+        ) : (
+          formatTime(remaining)
+        )}</span>
       <div className="rest-actions">
         {!finished && (
           <button className="btn secondary small" onClick={addTime}>

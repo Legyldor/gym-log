@@ -1,4 +1,5 @@
 import { getExerciseHistory, getPersonalBest } from '../storage';
+import { Trophy } from 'lucide-react';
 import { formatDateShort, formatTimeAgo, formatWeight } from '../utils';
 
 interface Props {
@@ -36,7 +37,7 @@ export default function ExerciseHistory({
           <div className="exercise-history-summary">
             {pr && (
               <span className="pr-badge">
-                🏆 PR: {formatWeight(pr.weight, unit)} x {pr.reps} ({formatDateShort(pr.date)})
+                <Trophy size={14} className="inline-icon" aria-hidden="true" /> PR: {formatWeight(pr.weight, unit)} x {pr.reps} ({formatDateShort(pr.date)})
               </span>
             )}
             <span className="sessions-count">

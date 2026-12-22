@@ -1,5 +1,6 @@
 import type { LoggedExercise, LoggedSet } from '../types';
 import { getLastWeightForExercise, getPersonalBest, getOverloadSuggestion } from '../storage';
+import { Dumbbell, Repeat, Moon } from 'lucide-react';
 import SetInput from './SetInput';
 import { formatWeight } from '../utils';
 
@@ -79,25 +80,29 @@ export default function ExerciseCard({
 
       {suggestion.kind === 'increase-reps' && (
         <div className="overload-suggestion increase">
-          💪 Bodyweight win! Next session: add 1 rep on every set
+          <Dumbbell size={16} className="inline-icon" aria-hidden="true" />
+          Bodyweight win! Next session: add 1 rep on every set
         </div>
       )}
       {suggestion.kind === 'increase' && (
         <div className="overload-suggestion increase">
+          <Dumbbell size={16} className="inline-icon" aria-hidden="true" />
           <span>
-            💪 Next: try <strong>{suggestion.weight} {unit}</strong> — you hit all your
+            Next: try <strong>{suggestion.weight} {unit}</strong> — you hit all your
             target reps!
           </span>
         </div>
       )}
       {suggestion.kind === 'hold' && suggestion.reason === 'keep-up' && (
         <div className="overload-suggestion hold">
-          🔁 Repeat last weight — aim for {exercise.targetReps} reps on every set
+          <Repeat size={16} className="inline-icon" aria-hidden="true" />
+          Repeat last weight — aim for {exercise.targetReps} reps on every set
         </div>
       )}
       {suggestion.kind === 'deload' && (
         <div className="overload-suggestion deload">
-          😴 Tough session — consider dropping ~10% and rebuilding
+          <Moon size={16} className="inline-icon" aria-hidden="true" />
+          Tough session — consider dropping ~10% and rebuilding
         </div>
       )}
 
