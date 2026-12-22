@@ -1228,11 +1228,13 @@ h3 {
   background: transparent;
   font-size: 1.3rem;
   padding: 0.25rem 0.5rem;
+  color: var(--text-muted);
   opacity: 0.4;
   transition: opacity 0.2s, transform 0.2s;
 }
 
 .btn.favorite-toggle.active {
+  color: var(--gold);
   opacity: 1;
   animation: star-pop 0.35s ease;
 }
