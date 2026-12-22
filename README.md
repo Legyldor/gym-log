@@ -22,7 +22,7 @@ A simple, offline-first workout logger. Create workout templates, log your sets 
 - **History** — per-session and per-exercise history, personal bests,
   weekly volume, streaks
 - **Settings** — weight unit (kg/lbs), weight step, rest timer duration,
-  rest-end notifications, JSON export/import
+  JSON export/import
 
 ## Getting started
 

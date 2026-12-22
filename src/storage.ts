@@ -14,7 +14,6 @@ const defaultSettings: Settings = {
   unit: 'kg',
   restTimerSeconds: 90,
   weightStep: 2.5,
-  notifyRestEnd: false,
 };
 
 // Migrate older settings objects that miss new fields
@@ -27,7 +26,6 @@ function normalizeSettings(raw: Settings): Settings {
       typeof raw.weightStep === 'number' && raw.weightStep > 0
         ? raw.weightStep
         : defaultSettings.weightStep,
-    notifyRestEnd: raw.notifyRestEnd === true,
   };
 }
 

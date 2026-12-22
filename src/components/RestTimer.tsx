@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Dumbbell } from 'lucide-react';
 import { playTimerDone } from '../sound';
-import { getSettings } from '../storage';
 
 interface Props {
   duration: number; // seconds, for the initial value
@@ -58,16 +57,6 @@ export default function RestTimer({ duration, onDone }: Props) {
     if (finished) {
       playTimerDone();
       onDoneRef.current?.();
-
-      // System notification (works with the screen off when the app is
-      // installed as a PWA on iOS 16.4+; harmless no-op otherwise)
-      if (getSettings().notifyRestEnd && 'Notification' in window && Notification.permission === 'granted') {
-        try {
-          new Notification('Rest over!', { body: 'Time for your next set.' });
-        } catch {
-          // Notification constructor can throw on iOS outside a PWA — ignore
-        }
-      }
     }
   }, [finished]);
 
