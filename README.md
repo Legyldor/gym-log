@@ -7,7 +7,7 @@ A simple, offline-first workout logger. Create workout templates, log your sets 
 - **Local-only storage** — all data lives in your browser's localStorage
 - **JSON export/import** — backup and restore your workouts from Settings
 - **Bodyweight sets** — log pull-ups, dips, etc. with no weight (shown as `BW`)
-- **Catppuccin Frappé design** — dark blue-violet palette, Sapphire accent everywhere, single theme by design
+- **Catppuccin Frappé design** — dark blue-violet palette, Sapphire accent everywhere, single theme by design, Inter Variable self-hosted
 
 > 🤖 **AI-generated project** — this codebase was generated with a local LLM (Qwen4) and iteratively built with human review.
 
@@ -51,7 +51,10 @@ npm run dev
 - `src/types.ts` — shared types (`WorkoutTemplate`, `LoggedSet`, `AppSettings`)
 - `src/utils.ts` — pure helpers (dates, weight rounding/conversion/formatting)
 - `src/sound.ts` — rest-timer finish sound (WebAudio, no assets)
+- `scripts/generate-icons.py` — regenerates every app icon (PWA, maskable,
+  apple-touch, favicon) with Pillow; run `python3 scripts/generate-icons.py`
+  after changing the icon design
 
 ## Deployment
 
-Deployed on GitHub Pages at `/gym-log/` (see `base` in `vite.config.ts`). Pushes to `main` trigger the Pages workflow.
+Deployed on GitHub Pages at `/gym-log/` (see `base` in `vite.config.ts`). Pushes to `main` trigger the Pages workflow. The `Deploy to GitHub Pages` step occasionally fails on the first run; re-pushing an empty commit (`git commit --allow-empty`) reliably retriggers it.

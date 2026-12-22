@@ -26,9 +26,10 @@ GitHub Pages (auto-deploy on push to `main`).
   ("Catppuccin Frappé", Sapphire accent). Use CSS custom properties
   (`--primary`, `--bg-input`, `--border`, ...) defined in `:root` — never
   hardcode colors.
-- **Fonts** — system font stack only (`-apple-system`, SF Pro on iOS). Do not
-  add external font requests or bundled font files; the app must work fully
-  offline.
+- **Fonts** — Inter Variable, self-hosted via `@fontsource-variable/inter`
+  (imported in `src/main.tsx`, applied in `src/App.css` with `ss01`/`cv05`).
+  Fonts are bundled by the build — the app still works fully offline. Do not
+  add external font CDNs.
 
 ## Data model notes
 
@@ -50,10 +51,29 @@ npm run build    # tsc -b && vite build
 
 Always run `npm run lint` and `npm run build` before committing.
 
+## Icons
+
+- All app icons come from `scripts/generate-icons.py` (Pillow, direct RGB
+  drawing with built-in color assertions). Regenerate with
+  `python3 scripts/generate-icons.py` after design changes. Do NOT convert
+  SVGs with ImageMagick or similar — it has produced all-black PNGs here.
+- `index.html` uses `%BASE_URL%`-prefixed icon paths (Vite `base` is
+  `/gym-log/`). The apple-touch-icon lives in a new filename
+  (`apple-touch-icon-v2.png`) to bust iOS's persistent icon cache; iOS only
+  picks up a changed icon when the home-screen shortcut is deleted and
+  re-added via Safari → Share → Add to Home Screen.
+
 ## Gotchas
 
 - The PWA service worker uses `registerType: 'autoUpdate'`; after deploy,
   users may need a hard refresh to see changes.
+- The GitHub Pages deploy step sometimes fails on the first run after a push
+  (infra flake, the build itself succeeds). Re-pushing an empty commit
+  (`git commit --allow-empty -m "chore: retry Pages deployment"`) reliably
+  fixes it.
+- `src/App.css` is LF-only. Some CSS blocks are shared selectors (e.g.
+  `.btn, .toggle-btn`); edit with targeted, assertion-checked replacements
+  rather than blind find-and-replace.
 - Rest timer must stay wall-clock accurate: compute from `Date.now()` and an
   absolute end time, never by decrementing a counter (mobile throttles
   `setInterval` when backgrounded). See `RestTimer.tsx`.
