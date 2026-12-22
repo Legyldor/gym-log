@@ -22,13 +22,13 @@ GitHub Pages (auto-deploy on push to `main`).
   a raw `0 kg`.
 - **Pure helpers** — dates, weight math, and formatting go in
   `src/utils.ts`. Keep components free of formatting logic.
-- **Styling** — one global stylesheet `src/App.css`, themes via
-  `[data-theme='retro' | 'neon']` attribute on the app root. Use CSS custom
-  properties (`--primary`, `--bg-input`, `--border`, ...) — never hardcode
-  colors. Both themes must stay coherent when adding styles.
-- **Fonts** — the Retro theme uses a bundled pixel font
-  (`src/fonts/press-start-2p.woff2`, Press Start 2P, SIL OFL). Do not add
-  external font requests; the app must work fully offline.
+- **Styling** — one global stylesheet `src/App.css` with a single theme
+  ("Aurora", iOS-inspired OLED dark). Use CSS custom properties
+  (`--primary`, `--bg-input`, `--border`, ...) defined in `:root` — never
+  hardcode colors.
+- **Fonts** — system font stack only (`-apple-system`, SF Pro on iOS). Do not
+  add external font requests or bundled font files; the app must work fully
+  offline.
 
 ## Data model notes
 

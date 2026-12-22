@@ -35,12 +35,6 @@ export default function SettingsView({ settings, onSettingsChange, onImported }:
     onSettingsChange(newSettings);
   };
 
-  const handleThemeChange = (theme: 'retro' | 'neon') => {
-    const newSettings = { ...settings, theme };
-    saveSettings(newSettings);
-    onSettingsChange(newSettings);
-  };
-
   const handleNotifyChange = async (enabled: boolean) => {
     if (enabled && 'Notification' in window && Notification.permission !== 'granted') {
       const permission = await Notification.requestPermission();
@@ -101,27 +95,6 @@ export default function SettingsView({ settings, onSettingsChange, onImported }:
             onClick={() => handleUnitChange('lbs')}
           >
             lbs
-          </button>
-        </div>
-      </div>
-
-      <div className="setting-item">
-        <label>Theme</label>
-        <p className="setting-description">
-          Pick your vibe: pixel sci-fi or neon green.
-        </p>
-        <div className="toggle-group">
-          <button
-            className={`toggle-btn ${settings.theme === 'retro' ? 'active' : ''}`}
-            onClick={() => handleThemeChange('retro')}
-          >
-            👾 Retro
-          </button>
-          <button
-            className={`toggle-btn ${settings.theme === 'neon' ? 'active' : ''}`}
-            onClick={() => handleThemeChange('neon')}
-          >
-            ⚡ Neon
           </button>
         </div>
       </div>

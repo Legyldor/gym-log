@@ -14,7 +14,6 @@ const defaultSettings: Settings = {
   unit: 'kg',
   restTimerSeconds: 90,
   weightStep: 2.5,
-  theme: 'retro',
   notifyRestEnd: false,
 };
 
@@ -28,7 +27,6 @@ function normalizeSettings(raw: Settings): Settings {
       typeof raw.weightStep === 'number' && raw.weightStep > 0
         ? raw.weightStep
         : defaultSettings.weightStep,
-    theme: raw.theme === 'retro' || raw.theme === 'neon' ? raw.theme : defaultSettings.theme,
     notifyRestEnd: raw.notifyRestEnd === true,
   };
 }
