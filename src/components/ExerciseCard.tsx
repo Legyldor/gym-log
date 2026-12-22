@@ -1,6 +1,6 @@
 import type { LoggedExercise, LoggedSet } from '../types';
 import { getLastWeightForExercise, getPersonalBest, getOverloadSuggestion } from '../storage';
-import { Dumbbell, Repeat, Moon } from 'lucide-react';
+import { Dumbbell, Repeat, Moon, ScrollText } from 'lucide-react';
 import SetInput from './SetInput';
 import { formatWeight } from '../utils';
 
@@ -47,7 +47,7 @@ export default function ExerciseCard({
             onClick={() => onViewHistory(exercise.exerciseName)}
             title="View exercise history"
           >
-            📜
+            <ScrollText size={16} className="inline-icon" aria-hidden="true" />
           </button>
         </h3>
         <span className="target">

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Flame } from 'lucide-react';
+import { Flame, ScrollText } from 'lucide-react';
 import type { WorkoutSession } from '../types';
 import { getSessions, deleteSession } from '../storage';
 import { formatDate } from '../utils';
@@ -63,7 +63,7 @@ export default function History({ unit, onViewSession, onExercises }: Props) {
       <div className="history-header">
         <h1>History</h1>
         <button className="btn secondary small" onClick={onExercises}>
-          📜 Exercises
+          <ScrollText size={16} className="inline-icon" aria-hidden="true" /> Exercises
         </button>
       </div>
 
