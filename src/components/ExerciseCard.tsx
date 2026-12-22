@@ -1,8 +1,8 @@
 import type { LoggedExercise, LoggedSet } from '../types';
 import { getLastWeightForExercise, getPersonalBest, getOverloadSuggestion } from '../storage';
-import { Dumbbell, Repeat, Moon, ScrollText } from 'lucide-react';
+import { Dumbbell, Repeat, Moon, ScrollText, Trophy } from 'lucide-react';
 import SetInput from './SetInput';
-import { formatWeight } from '../utils';
+import { formatDateShort, formatWeight } from '../utils';
 
 interface Props {
   exercise: LoggedExercise;
@@ -70,12 +70,9 @@ export default function ExerciseCard({
       )}
 
       {pr && (
-        <div className="last-session pr">
-          <span className="label">PR:</span>
-          <span className="values">
-            {formatWeight(pr.weight, unit)} x {pr.reps}
-          </span>
-        </div>
+        <span className="pr-badge">
+          <Trophy size={14} className="inline-icon" aria-hidden="true" /> PR: {formatWeight(pr.weight, unit)} x {pr.reps} ({formatDateShort(pr.date)})
+        </span>
       )}
 
       {suggestion.kind === 'increase-reps' && (

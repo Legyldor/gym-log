@@ -1002,11 +1002,6 @@ h3 {
   margin: 0;
 }
 
-/* PR line in exercise card */
-.last-session.pr .label {
-  color: var(--success);
-}
-
 .btn.history-link {
   background: none;
   border: none;
@@ -1071,6 +1066,7 @@ h3 {
 .pr-badge {
   display: inline-block;
   align-self: flex-start;
+  margin-bottom: 0.75rem;
   background: rgba(166, 209, 137, 0.15);
   color: var(--success);
   border: 1px solid rgba(166, 209, 137, 0.4);
@@ -1294,8 +1290,7 @@ h3 {
 }
 
 /* PR badge gets a little shine */
-.pr-badge,
-.last-session.pr {
+.pr-badge {
   animation: pr-glow 2.5s ease-in-out infinite;
 }
 
