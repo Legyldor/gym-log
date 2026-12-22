@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Plus, Minus, Check, PenLine } from 'lucide-react';
 import type { LoggedSet } from '../types';
 import { roundWeight } from '../utils';
 import RestTimer from './RestTimer';
@@ -109,7 +110,7 @@ export default function SetInput({
             onClick={() => adjustWeight(-1)}
             title={`-${weightStep} ${unit}`}
           >
-            −
+            <Minus size={18} aria-hidden="true" />
           </button>
           <input
             type="number"
@@ -126,7 +127,7 @@ export default function SetInput({
             onClick={() => adjustWeight(1)}
             title={`+${weightStep} ${unit}`}
           >
-            +
+            <Plus size={18} aria-hidden="true" />
           </button>
           <span className="unit">{unit}</span>
         </div>
@@ -138,7 +139,7 @@ export default function SetInput({
             onClick={() => adjustReps(-1)}
             title="-1 rep"
           >
-            −
+            <Minus size={18} aria-hidden="true" />
           </button>
           <input
             type="number"
@@ -154,7 +155,7 @@ export default function SetInput({
             onClick={() => adjustReps(1)}
             title="+1 rep"
           >
-            +
+            <Plus size={18} aria-hidden="true" />
           </button>
           <span className="unit">reps</span>
         </div>
@@ -164,10 +165,11 @@ export default function SetInput({
           onClick={() => setShowNote((v) => !v)}
           title="Add a note"
         >
-          ✎
+          <PenLine size={16} aria-hidden="true" />
         </button>
-        <button type="submit" className="btn primary">
-          + Add
+        <button type="submit" className="btn primary log-set-btn">
+          <Check size={18} aria-hidden="true" />
+          Log Set
         </button>
         {showNote && (
           <input
