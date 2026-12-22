@@ -30,6 +30,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # GitHub Pages runs Jekyll by default, which can drop files (e.g.
+      # _redirects, files starting with _) and break the PWA.
+      - name: Disable Jekyll
+        run: touch dist/.nojekyll
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
