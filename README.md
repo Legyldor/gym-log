@@ -7,7 +7,7 @@ A simple, offline-first workout logger. Create workout templates, log your sets 
 - **Local-only storage** — all data lives in your browser's localStorage
 - **JSON export/import** — backup and restore your workouts from Settings
 - **Bodyweight sets** — log pull-ups, dips, etc. with no weight (shown as `BW`)
-- **Catppuccin Frappé design** — dark blue-violet palette with Sapphire accent, single theme by design
+- **Catppuccin Frappé design** — dark blue-violet palette, Sapphire accent everywhere, single theme by design
 
 > 🤖 **AI-generated project** — this codebase was generated with a local LLM (Qwen4) and iteratively built with human review.
 

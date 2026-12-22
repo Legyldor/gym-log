@@ -7,9 +7,9 @@
 
 :root {
   /* ===== Catppuccin Frappé — accent Sapphire ===== */
-  --primary: #f4b8e4; /* mauve (brand/CTA, like iOS green today) */
-  --primary-dark: #ca9ee6;
-  --primary-soft: rgba(244, 184, 228, 0.12);
+  --primary: #239ed5; /* sapphire (brand/CTA) */
+  --primary-dark: #1a7db3;
+  --primary-soft: rgba(35, 158, 213, 0.12);
   --accent: #239ed5; /* sapphire */
   --accent-soft: rgba(35, 158, 213, 0.14);
   --gold: #e5c890; /* yellow */
