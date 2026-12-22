@@ -13,6 +13,7 @@
   --accent: #239ed5; /* sapphire */
   --accent-soft: rgba(35, 158, 213, 0.14);
   --gold: #e5c890; /* yellow */
+  --blue: #8caaee; /* blue (Catppuccin Frappé) */
   --danger: #e78284; /* red */
   --danger-dark: #ca6b6d;
   --success: #a6d189; /* green */
@@ -1009,6 +1010,7 @@ h3 {
   font-size: 1rem;
   cursor: pointer;
   line-height: 1;
+  color: var(--blue);
 }
 
 /* Exercise list view */
