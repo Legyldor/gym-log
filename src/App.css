@@ -74,6 +74,16 @@ body {
   z-index: 1;
 }
 
+/* Keep content clear of the iOS status bar / Dynamic Island
+   (viewport is black-translucent, so the page starts at y=0) */
+@supports (padding-top: env(safe-area-inset-top)) {
+  .content {
+    padding-top: calc(1rem + env(safe-area-inset-top));
+  }
+}
+
+
+
 /* Tab navigation (iOS-style tab bar) */
 .tabs {
   position: fixed;
