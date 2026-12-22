@@ -83,94 +83,87 @@ export default function SetInput({
   return (
     <div className="set-input-block">
       <form className="set-input" onSubmit={handleSubmit}>
-        {bodyweight ? (
+        <div className="set-row">
           <button
             type="button"
-            className="btn bodyweight-toggle active"
-            onClick={() => setBodyweight(false)}
-            title="Back to weighted sets"
+            className={`btn bodyweight-toggle ${bodyweight ? 'active' : ''}`}
+            onClick={() => setBodyweight((v) => !v)}
+            title={bodyweight ? 'Back to weighted sets' : 'Bodyweight set (no weight)'}
           >
             BW
           </button>
-        ) : (
+          {!bodyweight && (
+          <div className="input-group weight-stepper">
+            <button
+              type="button"
+              className="btn step"
+              onClick={() => adjustWeight(-1)}
+              title={`-${weightStep} ${unit}`}
+            >
+              <Minus size={18} aria-hidden="true" />
+            </button>
+            <input
+              type="number"
+              step={weightStep}
+              min="0"
+              value={weight}
+              onChange={(e) => setWeight(e.target.value)}
+              placeholder="Weight"
+              className="weight-input"
+            />
+            <button
+              type="button"
+              className="btn step"
+              onClick={() => adjustWeight(1)}
+              title={`+${weightStep} ${unit}`}
+            >
+              <Plus size={18} aria-hidden="true" />
+            </button>
+            <span className="unit">{unit}</span>
+          </div>
+          )}
           <button
             type="button"
-            className="btn bodyweight-toggle"
-            onClick={() => setBodyweight(true)}
-            title="Bodyweight set (no weight)"
+            className={`btn note-toggle ${showNote ? 'active' : ''}`}
+            onClick={() => setShowNote((v) => !v)}
+            title="Add a note"
           >
-            BW
+            <PenLine size={16} aria-hidden="true" />
           </button>
-        )}
-        {!bodyweight && (
-        <div className="input-group weight-stepper">
-          <button
-            type="button"
-            className="btn step"
-            onClick={() => adjustWeight(-1)}
-            title={`-${weightStep} ${unit}`}
-          >
-            <Minus size={18} aria-hidden="true" />
-          </button>
-          <input
-            type="number"
-            step={weightStep}
-            min="0"
-            value={weight}
-            onChange={(e) => setWeight(e.target.value)}
-            placeholder="Weight"
-            className="weight-input"
-          />
-          <button
-            type="button"
-            className="btn step"
-            onClick={() => adjustWeight(1)}
-            title={`+${weightStep} ${unit}`}
-          >
-            <Plus size={18} aria-hidden="true" />
-          </button>
-          <span className="unit">{unit}</span>
         </div>
-        )}
-        <div className="input-group weight-stepper">
-          <button
-            type="button"
-            className="btn step"
-            onClick={() => adjustReps(-1)}
-            title="-1 rep"
-          >
-            <Minus size={18} aria-hidden="true" />
+        <div className="set-row reps-row">
+          <div className="input-group weight-stepper">
+            <button
+              type="button"
+              className="btn step"
+              onClick={() => adjustReps(-1)}
+              title="-1 rep"
+            >
+              <Minus size={18} aria-hidden="true" />
+            </button>
+            <input
+              type="number"
+              min="1"
+              value={reps}
+              onChange={(e) => setReps(e.target.value)}
+              placeholder="Reps"
+              className="weight-input reps-input"
+            />
+            <button
+              type="button"
+              className="btn step"
+              onClick={() => adjustReps(1)}
+              title="+1 rep"
+            >
+              <Plus size={18} aria-hidden="true" />
+            </button>
+            <span className="unit">reps</span>
+          </div>
+          <button type="submit" className="btn primary log-set-btn">
+            <Check size={18} aria-hidden="true" />
+            Log Set
           </button>
-          <input
-            type="number"
-            min="1"
-            value={reps}
-            onChange={(e) => setReps(e.target.value)}
-            placeholder="Reps"
-            className="reps-input"
-          />
-          <button
-            type="button"
-            className="btn step"
-            onClick={() => adjustReps(1)}
-            title="+1 rep"
-          >
-            <Plus size={18} aria-hidden="true" />
-          </button>
-          <span className="unit">reps</span>
         </div>
-        <button
-          type="button"
-          className={`btn note-toggle ${showNote ? 'active' : ''}`}
-          onClick={() => setShowNote((v) => !v)}
-          title="Add a note"
-        >
-          <PenLine size={16} aria-hidden="true" />
-        </button>
-        <button type="submit" className="btn primary log-set-btn">
-          <Check size={18} aria-hidden="true" />
-          Log Set
-        </button>
         {showNote && (
           <input
             type="text"

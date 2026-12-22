@@ -554,10 +554,44 @@ h3 {
 /* Set Input */
 .set-input {
   display: flex;
+  flex-direction: column;
   gap: 0.5rem;
   margin-top: 0.75rem;
   padding-top: 0.75rem;
   border-top: 1px solid var(--border);
+}
+
+.set-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.set-row .weight-stepper {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Right-side icon toggles: fixed square so steppers align across rows */
+.set-row .btn.note-toggle,
+.set-row .btn.bodyweight-toggle {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+/* Reps stepper on row 2 starts indented (BW width + gap) to line up with weight field */
+.set-row.reps-row {
+  padding-left: calc(2.75rem + 0.5rem);
+}
+
+.set-row .log-set-btn {
+  flex: 0 0 auto;
 }
 
 .input-group {
@@ -757,17 +791,10 @@ h3 {
   color: var(--text-muted);
 }
 
-/* Mobile adjustments: row 1 = steppers, row 2 = full-width Log Set */
+/* Mobile adjustments: taller fields, roomy touch targets */
 @media (max-width: 480px) {
   .set-input {
-    flex-wrap: wrap;
     gap: 0.6rem;
-  }
-
-  /* Steppers grow to fill the row evenly */
-  .set-input .input-group.weight-stepper {
-    flex: 1;
-    justify-content: space-between;
   }
 
   .input-group input {
@@ -787,39 +814,19 @@ h3 {
     height: 2.75rem;
     min-width: 2.75rem;
   }
-
-  /* Small utility toggles share a row with the steppers */
-  .btn.note-toggle,
-  .btn.bodyweight-toggle {
-    width: 2.75rem;
-    height: 2.75rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-  }
-
-  /* Big thumb-friendly submit button, full width on its own row */
-  .log-set-btn {
-    flex: 1 1 100%;
-    height: 3.25rem;
-    font-size: 1rem;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-  }
 }
 
-/* Log Set button on desktop too: icon + label inline */
+/* Log Set button: icon + label inline */
 .log-set-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding: 0 1.1rem;
+  font-weight: 700;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* ===== New features: rest timer, set notes, exercise history ===== */
