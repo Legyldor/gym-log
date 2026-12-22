@@ -94,54 +94,41 @@ export default function SetInput({
     <div className="set-input-block">
       <form className="set-input" onSubmit={handleSubmit}>
         <div className="set-row">
+          <span className="field-label">Weight</span>
           {!bodyweight && (
-          <div className="input-group weight-stepper">
-            <button
-              type="button"
-              className="btn step"
-              onClick={() => adjustWeight(-1)}
-              title={`-${weightStep} ${unit}`}
-            >
-              <Minus size={18} aria-hidden="true" />
-            </button>
-            <input
-              type="number"
-              step={weightStep}
-              min="0"
-              value={weight}
-              onChange={(e) => setWeight(e.target.value)}
-              placeholder="Weight"
-              className="weight-input"
-            />
-            <button
-              type="button"
-              className="btn step"
-              onClick={() => adjustWeight(1)}
-              title={`+${weightStep} ${unit}`}
-            >
-              <Plus size={18} aria-hidden="true" />
-            </button>
-            <span className="unit">{unit}</span>
-          </div>
+            <div className="input-group weight-stepper">
+              <button
+                type="button"
+                className="btn step"
+                onClick={() => adjustWeight(-1)}
+                title={`-${weightStep} ${unit}`}
+              >
+                <Minus size={18} aria-hidden="true" />
+              </button>
+              <input
+                type="number"
+                step={weightStep}
+                min="0"
+                value={weight}
+                onChange={(e) => setWeight(e.target.value)}
+                placeholder="Weight"
+                className="weight-input"
+                aria-label="Weight"
+              />
+              <button
+                type="button"
+                className="btn step"
+                onClick={() => adjustWeight(1)}
+                title={`+${weightStep} ${unit}`}
+              >
+                <Plus size={18} aria-hidden="true" />
+              </button>
+            </div>
           )}
-          <button
-            type="button"
-            className={`btn note-toggle ${showNote ? 'active' : ''}`}
-            onClick={() => setShowNote((v) => !v)}
-            title="Add a note"
-          >
-            <PenLine size={16} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className={`btn bodyweight-toggle ${bodyweight ? 'active' : ''}`}
-            onClick={() => setBodyweight((v) => !v)}
-            title={bodyweight ? 'Back to weighted sets' : 'Bodyweight set (no weight)'}
-          >
-            BW
-          </button>
+          <span className="unit">{bodyweight ? 'BW' : unit}</span>
         </div>
-        <div className="set-row reps-row">
+        <div className="set-row">
+          <span className="field-label">Reps</span>
           <div className="input-group weight-stepper">
             <button
               type="button"
@@ -158,6 +145,7 @@ export default function SetInput({
               onChange={(e) => setReps(e.target.value)}
               placeholder="Reps"
               className="weight-input reps-input"
+              aria-label="Reps"
             />
             <button
               type="button"
@@ -167,15 +155,8 @@ export default function SetInput({
             >
               <Plus size={18} aria-hidden="true" />
             </button>
-            <span className="unit">reps</span>
           </div>
-          <button
-            type="submit"
-            className={`btn primary log-set-btn${justLogged ? ' logged' : ''}`}
-          >
-            <Check size={20} aria-hidden="true" />
-            {justLogged ? 'Logged!' : 'Log Set'}
-          </button>
+          <span className="unit spacer" aria-hidden="true" />
         </div>
         {showNote && (
           <input
@@ -184,8 +165,35 @@ export default function SetInput({
             onChange={(e) => setNote(e.target.value)}
             placeholder="Note (e.g. belt, felt easy…)"
             className="note-input"
+            aria-label="Set note"
           />
         )}
+        <div className="set-row options-row">
+          <button
+            type="button"
+            className={`btn bodyweight-toggle ${bodyweight ? 'active' : ''}`}
+            onClick={() => setBodyweight((v) => !v)}
+            title={bodyweight ? 'Back to weighted sets' : 'Bodyweight set (no weight)'}
+          >
+            BW
+          </button>
+          <button
+            type="button"
+            className={`btn note-toggle ${showNote ? 'active' : ''}`}
+            onClick={() => setShowNote((v) => !v)}
+            title="Add a note"
+          >
+            <PenLine size={16} aria-hidden="true" />
+            <span>{showNote ? 'Hide note' : 'Add note'}</span>
+          </button>
+        </div>
+        <button
+          type="submit"
+          className={`btn primary log-set-btn${justLogged ? ' logged' : ''}`}
+        >
+          <Check size={20} aria-hidden="true" />
+          {justLogged ? 'Logged!' : 'Log Set'}
+        </button>
       </form>
       {timerKey > 0 && restTimerSeconds > 0 && (
         <RestTimer key={timerKey} duration={restTimerSeconds} />
