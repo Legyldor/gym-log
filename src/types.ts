@@ -58,4 +58,5 @@ export type HistoryView =
   | { type: 'list' }
   | { type: 'detail'; sessionId: string }
   | { type: 'exercises' } // list of exercises with history
-  | { type: 'exercise-detail'; exerciseName: string };
+  // fromSession: opened from an active workout; Back returns to the session
+  | { type: 'exercise-detail'; exerciseName: string; fromSession?: boolean };

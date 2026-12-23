@@ -48,8 +48,17 @@ function App() {
 
   const handleViewExerciseHistory = (exerciseName: string) => {
     historyStackRef.current = [];
-    setHistoryView({ type: 'exercise-detail', exerciseName });
+    setHistoryView({ type: 'exercise-detail', exerciseName, fromSession: true });
     setTab('history');
+  };
+
+  // Back from exercise history: if we came from an active workout, go back there
+  const handleExerciseHistoryBack = () => {
+    if (historyView.type === 'exercise-detail' && historyView.fromSession && workoutView.type === 'session') {
+      setTab('workouts');
+      return;
+    }
+    handleHistoryBack();
   };
 
   const handleSettingsChange = (newSettings: Settings) => {
@@ -126,7 +135,8 @@ function App() {
           <ExerciseHistory
             exerciseName={historyView.exerciseName}
             unit={settings.unit}
-            onBack={handleHistoryBack}
+            fromSession={historyView.fromSession}
+            onBack={handleExerciseHistoryBack}
             onViewSession={(id) => handleHistoryNavigate({ type: 'detail', sessionId: id })}
           />
         );
