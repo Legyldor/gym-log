@@ -3,15 +3,19 @@ import { formatDateShort } from '../utils';
 
 interface Props {
   unit: 'kg' | 'lbs';
+  onBack: () => void;
   onSelect: (exerciseName: string) => void;
 }
 
-export default function ExerciseList({ unit, onSelect }: Props) {
+export default function ExerciseList({ unit, onBack, onSelect }: Props) {
   const names = getExercisedNames();
 
   return (
     <div className="exercise-list-view">
-      <h2>Exercises</h2>
+      <div className="header">
+        <button className="btn back" onClick={onBack}>&larr; Back</button>
+        <h1>Exercises</h1>
+      </div>
       {names.length === 0 ? (
         <div className="empty-state">
           <p className="empty-text">

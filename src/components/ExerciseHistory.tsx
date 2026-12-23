@@ -5,8 +5,7 @@ import { formatDateShort, formatTimeAgo, formatWeight } from '../utils';
 interface Props {
   exerciseName: string;
   unit: 'kg' | 'lbs';
-  // Opened from an active workout: Back label tells the user where they'll go
-  fromSession?: boolean;
+  backLabel?: string;
   onBack: () => void;
   onViewSession: (sessionId: string) => void;
 }
@@ -14,7 +13,7 @@ interface Props {
 export default function ExerciseHistory({
   exerciseName,
   unit,
-  fromSession,
+  backLabel = 'Back',
   onBack,
   onViewSession,
 }: Props) {
@@ -26,7 +25,7 @@ export default function ExerciseHistory({
     <div className="exercise-history">
       <div className="header">
         <button className="btn back" onClick={onBack}>
-          &larr; {fromSession ? 'Back to workout' : 'Back'}
+          &larr; {backLabel}
         </button>
         <h1>{exerciseName}</h1>
       </div>

@@ -15,6 +15,8 @@ import './App.css';
 function App() {
   const [tab, setTab] = useState<Tab>('workouts');
   const [workoutView, setWorkoutView] = useState<WorkoutView>({ type: 'list' });
+  // Workout history is a local drill-down, never a view in the History tab.
+  const [workoutHistory, setWorkoutHistory] = useState<{ exerciseName: string; sessionId?: string } | null>(null);
   const [historyView, setHistoryView] = useState<HistoryView>({ type: 'list' });
   // Stack of previous history views, so "back" works from any depth
   const historyStackRef = useRef<HistoryView[]>([]);
@@ -33,6 +35,7 @@ function App() {
   };
 
   const handleEndSession = () => {
+    setWorkoutHistory(null);
     setWorkoutView({ type: 'list' });
   };
 
@@ -47,18 +50,20 @@ function App() {
   };
 
   const handleViewExerciseHistory = (exerciseName: string) => {
-    historyStackRef.current = [];
-    setHistoryView({ type: 'exercise-detail', exerciseName, fromSession: true });
-    setTab('history');
+    setWorkoutHistory({ exerciseName });
   };
 
-  // Back from exercise history: if we came from an active workout, go back there
-  const handleExerciseHistoryBack = () => {
-    if (historyView.type === 'exercise-detail' && historyView.fromSession && workoutView.type === 'session') {
-      setTab('workouts');
-      return;
+  const handleTabChange = (nextTab: Tab) => {
+    // The bottom menu leaves the temporary workout drill-down. Returning to
+    // Workouts always resumes the actual workout, not an old history screen.
+    setWorkoutHistory(null);
+    // Reselecting History returns to its root; switching away and back keeps
+    // its independent position, like a native tab navigation stack.
+    if (nextTab === 'history' && tab === 'history') {
+      historyStackRef.current = [];
+      setHistoryView({ type: 'list' });
     }
-    handleHistoryBack();
+    setTab(nextTab);
   };
 
   const handleSettingsChange = (newSettings: Settings) => {
@@ -125,6 +130,7 @@ function App() {
         return (
           <ExerciseList
             unit={settings.unit}
+            onBack={handleHistoryBack}
             onSelect={(name) =>
               handleHistoryNavigate({ type: 'exercise-detail', exerciseName: name })
             }
@@ -135,29 +141,44 @@ function App() {
           <ExerciseHistory
             exerciseName={historyView.exerciseName}
             unit={settings.unit}
-            fromSession={historyView.fromSession}
-            onBack={handleExerciseHistoryBack}
+            onBack={handleHistoryBack}
             onViewSession={(id) => handleHistoryNavigate({ type: 'detail', sessionId: id })}
           />
         );
     }
   };
 
-  const renderContent = () => {
-    switch (tab) {
-      case 'workouts':
-        return renderWorkoutsTab();
-      case 'history':
-        return renderHistoryTab();
-      case 'settings':
-        return <SettingsView settings={settings} onSettingsChange={handleSettingsChange} onImported={handleImported} />;
-    }
-  };
-
   return (
     <div className="app">
-      <main className="content">{renderContent()}</main>
-      <TabBar tab={tab} onChange={setTab} />
+      <main className="content">
+        {/* Keep the workout/editor mounted: drafts, inputs and rest timers must
+            survive a tab switch or a quick look at exercise history. */}
+        <div hidden={tab !== 'workouts'}>
+          <div hidden={workoutHistory !== null}>{renderWorkoutsTab()}</div>
+          {workoutHistory && (
+            workoutHistory.sessionId ? (
+              <SessionDetail
+                sessionId={workoutHistory.sessionId}
+                unit={settings.unit}
+                onBack={() => setWorkoutHistory({ exerciseName: workoutHistory.exerciseName })}
+              />
+            ) : (
+              <ExerciseHistory
+                exerciseName={workoutHistory.exerciseName}
+                unit={settings.unit}
+                backLabel="Back to workout"
+                onBack={() => setWorkoutHistory(null)}
+                onViewSession={(sessionId) => setWorkoutHistory({ ...workoutHistory, sessionId })}
+              />
+            )
+          )}
+        </div>
+        {tab === 'history' && renderHistoryTab()}
+        {tab === 'settings' && (
+          <SettingsView settings={settings} onSettingsChange={handleSettingsChange} onImported={handleImported} />
+        )}
+      </main>
+      <TabBar tab={tab} onChange={handleTabChange} />
     </div>
   );
 }

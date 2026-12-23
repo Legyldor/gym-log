@@ -68,6 +68,7 @@ export default function TabBar({ tab, onChange }: Props) {
           className={`tab ${tab === item.id ? 'active' : ''}`}
           onClick={() => onChange(item.id)}
           aria-label={item.label}
+          aria-current={tab === item.id ? 'page' : undefined}
         >
           {item.icon}
           <span className="tab-label">{item.label}</span>
