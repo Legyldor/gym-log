@@ -194,6 +194,14 @@ body {
   padding: 0.5rem 0;
 }
 
+/* Compact back button for drill-down headers with a long exercise title */
+.header .btn.back {
+  flex-shrink: 0;
+  padding: 0.25rem 0.5rem 0.25rem 0;
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
 .btn.back:hover {
   color: var(--text);
 }

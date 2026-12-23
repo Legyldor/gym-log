@@ -39,6 +39,7 @@ describe('App navigation', () => {
     openWorkoutHistory();
     expect(screen.getByRole('button', { name: 'Workouts' })).toHaveAttribute('aria-current', 'page');
     expect(screen.queryByRole('button', { name: 'Finish Workout' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Back to workout$/ })).toHaveClass('btn', 'back');
     fireEvent.click(screen.getByRole('button', { name: /Back to workout/ }));
     expect(screen.getByRole('heading', { name: 'Current workout' })).toBeVisible();
     expect(screen.getByRole('spinbutton', { name: 'Weight' })).toHaveValue(57.5);
